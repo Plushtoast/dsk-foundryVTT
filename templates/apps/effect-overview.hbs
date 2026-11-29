@@ -1,0 +1,35 @@
+<div class="overview">
+    <p class="overview-note">{{hint}}</p>
+    {{#each tokens}}
+    <details class="dskbox1 overview-actor" data-token-id="{{tokenId}}" {{#if open}}open{{/if}}>
+        <summary class="overview-head">
+            <img class="overview-portrait" src="{{actorImg}}" alt="">
+            <span class="overview-name">{{actorName}}</span>
+            <span>{{count}}</span>
+            <button type="button" class="icon fas fa-edit noBorder dskdesignbutton very-small" data-action="editActor" data-token-id="{{tokenId}}" data-tooltip="dsk.SHEET.EditItem"></button>
+        </summary>
+        {{#if effects.length}}
+        <ul class="overview-list">
+            {{#each effects}}
+            {{> systems/dsk/templates/apps/effect-overview-row.hbs}}
+            {{/each}}
+        </ul>
+        {{else}}
+        <p class="overview-note">{{../noneActive}}</p>
+        {{/if}}
+        {{#if hidden.length}}
+        <details class="overview-hidden is-hidden" data-token-id="{{tokenId}}" {{#if hiddenOpen}}open{{/if}}>
+            <summary class="overview-head">{{../hiddenTitle}} ({{hidden.length}})</summary>
+            <p class="overview-note">{{../hiddenHint}}</p>
+            <ul class="overview-list">
+                {{#each hidden}}
+                {{> systems/dsk/templates/apps/effect-overview-row.hbs}}
+                {{/each}}
+            </ul>
+        </details>
+        {{/if}}
+    </details>
+    {{else}}
+    <p class="overview-note">{{empty}}</p>
+    {{/each}}
+</div>

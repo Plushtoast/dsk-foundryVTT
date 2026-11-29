@@ -263,6 +263,24 @@
                 "mushroom": "Pilz"
             }
         },
+        "EFFECTOVERVIEW": {
+            "title": "Effektübersicht",
+            "hint": "Aktive und versteckte Effekte der Szene. Gleichzeitig erzeugte Effekte gleichen Namens bilden eine Gruppe.",
+            "empty": "Keine Effekte auf der Szene.",
+            "gmOnly": "Die Effektübersicht ist dem Spielleiter vorbehalten.",
+            "unnamed": "Unbenannter Effekt",
+            "active": "{count} aktiv",
+            "hidden": "{count} versteckt",
+            "effects": "{count} Effekte",
+            "effect": "1 Effekt",
+            "noneActive": "Keine aktiven Effekte.",
+            "hiddenTitle": "Versteckte Effekte",
+            "hiddenHint": "Diese Effekte sind ausgesetzt und werden Spielern nicht als aktive Effekte angezeigt.",
+            "noDescription": "Keine Beschreibung vorhanden.",
+            "group": "Gruppe ({count})",
+            "deleteGroup": "Gruppe löschen",
+            "deleteOne": "Einzeln löschen"
+        },
         "SHEET": {
             "increaseFontSize": "Schriftgröße verändern",
             "PostItem": "Im Chat posten",

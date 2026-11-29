@@ -32,6 +32,7 @@ import { DSKTokenDocument } from "./documents/token/token-document.js"
 import { DSKTokenRuler } from "./canvas/placeables/token-ruler.js"
 import { CombatantDataModels, DSK_ACTOR_MODELS, DSK_ITEM_MODELS, registerDataModels } from "./data/model.js"
 import TestSuite from "./helpers/testsuite.js"
+import EffectOverviewApp from "./applications/apps/effect-overview-app.js"
 
 Hooks.once("init", () => {
     console.log("Initializing DSK system")
@@ -72,6 +73,7 @@ Hooks.once("init", () => {
             Item: DSK_ITEM_MODELS
         },
         TestSuite,
+        effectOverview: EffectOverviewApp
     }
 
     CONFIG.Actor.documentClass = ActorDSK

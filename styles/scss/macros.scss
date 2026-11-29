@@ -95,3 +95,58 @@
     text-align: center;
   }
 }
+
+.dsk.effect-overview {
+  .overview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .overview-note {
+    margin: 0;
+  }
+
+  .overview-actor,
+  .overview-hidden {
+    padding: 6px 8px;
+  }
+
+  .overview-head,
+  .overview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .overview-name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .overview-portrait {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .overview-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+
+  .overview-entry + .overview-entry {
+    margin-top: 6px;
+  }
+
+  .overview-description {
+    margin-left: 36px;
+  }
+
+  .split-button input {
+    width: 3.2em;
+    text-align: center;
+  }
+}

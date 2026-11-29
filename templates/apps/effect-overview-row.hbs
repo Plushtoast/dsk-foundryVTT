@@ -1,0 +1,25 @@
+<li class="overview-entry">
+    <div class="overview-row">
+        <img class="overview-portrait" src="{{icon}}" alt="">
+        <span class="overview-name">{{name}}</span>
+        {{#if groupLabel}}<span>{{groupLabel}}</span>{{/if}}
+        {{#if leveled}}
+        <div class="split-button">
+            <button type="button" class="ui-control icon fas fa-minus" data-action="setLevel" data-step="-1" data-token-id="{{tokenId}}" data-effect-id="{{effectId}}"></button>
+            <input class="ui-control" type="number" data-level-input data-token-id="{{tokenId}}" data-effect-id="{{effectId}}" value="{{level}}" min="0" max="{{max}}">
+            <button type="button" class="ui-control icon fas fa-plus" data-action="setLevel" data-step="1" data-token-id="{{tokenId}}" data-effect-id="{{effectId}}"></button>
+        </div>
+        {{/if}}
+        <button type="button" class="icon fas fa-edit noBorder dskdesignbutton very-small" data-action="editEffect" data-token-id="{{tokenId}}" data-effect-id="{{effectId}}" data-tooltip="dsk.SHEET.EditItem"></button>
+        {{#if groupId}}
+        <button type="button" class="ui-control" data-action="deleteGroup" data-group-id="{{groupId}}">{{localize "dsk.EFFECTOVERVIEW.deleteGroup"}}</button>
+        <button type="button" class="ui-control" data-action="deleteEffect" data-token-id="{{tokenId}}" data-effect-id="{{effectId}}">{{localize "dsk.EFFECTOVERVIEW.deleteOne"}}</button>
+        {{else}}
+        <button type="button" class="icon fas fa-trash noBorder dskdesignbutton very-small" data-action="deleteEffect" data-token-id="{{tokenId}}" data-effect-id="{{effectId}}" data-tooltip="dsk.SHEET.DeleteItem"></button>
+        {{/if}}
+    </div>
+    <details class="overview-description">
+        <summary>{{localize "dsk.SHEET.Dropdown"}}</summary>
+        <div class="overview-note">{{{description}}}</div>
+    </details>
+</li>
