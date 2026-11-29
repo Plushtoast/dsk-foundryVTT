@@ -1,0 +1,26 @@
+<div class="tab scrollable {{tabs.newcontent.cssClass}}" data-tab="newcontent" data-group="{{tabs.newcontent.group}}">
+    <div class="news-layout">
+        <div class="newssection">
+            {{{news}}}
+            {{#each prevNews as |item|}}
+            <hr class="patch-break">
+            {{{item}}}
+            {{/each}}
+        </div>
+        {{#if featured.length}}
+        <aside class="news-featured">
+            <button type="button" class="news-featured__close" data-action="closeFeatured" aria-label="{{localize 'dsk.patchViewer.close'}}">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>{{localize "dsk.patchViewer.featured"}}</h3>
+            {{#each featured}}
+            <a class="news-featured__item" href="{{href}}" target="_blank" rel="noopener">
+                <img src="{{image}}" alt="{{label}}">
+                <span>{{label}}</span>
+            </a>
+            {{/each}}
+        </aside>
+        {{/if}}
+    </div>
+    <button type="button" data-action="showMore">{{localize "dsk.patchViewer.more"}}</button>
+</div>

@@ -1,0 +1,10 @@
+<div class="tab scrollable {{tabs.changelog.cssClass}}" data-tab="changelog" data-group="{{tabs.changelog.group}}">
+    <div class="changelogsection">
+        {{{changelog}}}
+        {{#each prevChangeLogs as |item|}}
+        <hr class="patch-break">
+        {{{item}}}
+        {{/each}}
+    </div>
+    <button type="button" data-action="showMore">{{localize "dsk.patchViewer.more"}}</button>
+</div>

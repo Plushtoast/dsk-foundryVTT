@@ -1058,8 +1058,50 @@
             "strgx10": "<small>Links-<i class=\"fas fa-computer-mouse\"></i> +1<br/>Rechts-<i class=\"fas fa-computer-mouse\"></i> −1<br/>& STRG ×10</small>"
         },
         "patchViewer": {
+            "windowTitle": "DSK Aktuelles",
+            "more": "Ältere Versionen",
+            "featured": "Im F-Shop",
+            "close": "Schließen",
+            "header": {
+                "news": "Aktuelles",
+                "changelog": "Änderungen",
+                "store": "Module"
+            },
             "tab": {
-                "store": "Inhalt"
+                "news": "Aktuelles",
+                "changelog": "Änderungen",
+                "store": "Module"
+            },
+            "modules": {
+                "hero": "Offizielle Module",
+                "pitch": "{installed} von {total} Modulen sind in dieser Welt installiert.",
+                "openShop": "F-Shop öffnen",
+                "search": "Modul suchen",
+                "owned": "Installiert",
+                "buy": "Im F-Shop",
+                "categories": {
+                    "rules": "Regelbände",
+                    "content": "Inhalte",
+                    "adventure": "Abenteuer"
+                },
+                "items": {
+                    "dsk-core": {
+                        "label": "Die Schwarze Katze – Grundregelwerk",
+                        "text": "Regeln, Fertigkeiten, Ausrüstung und die Grundlagen Havenas."
+                    },
+                    "dsk-fasar": {
+                        "label": "Fasar – Brüchiger Frieden",
+                        "text": "Der Schauplatz Fasar mit seinen Orten, Personen und Geheimnissen."
+                    },
+                    "dsk-bestiary": {
+                        "label": "Die Schwarze Katze – Bestiarium",
+                        "text": "Kreaturen und Gegner für die Schwarze Katze."
+                    },
+                    "dsk-beginnersbox": {
+                        "label": "Die Schwarze Katze – Einsteigerbox",
+                        "text": "Die Einsteigerbox mit Abenteuer und vorgefertigten Charakteren."
+                    }
+                }
             }
         },
         "Combatskilldescr": {

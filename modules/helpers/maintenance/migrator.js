@@ -40,10 +40,12 @@ async function migrateDSK(currentVersion, migrationVersion) {
 }
 
 export async function showPatchViewer() {
+    const existing = foundry.applications.instances.get(PatchViewer.ID)
+    if (existing) return existing.render(true)
+
     const notes = await fetch("systems/dsk/lazy/updatenotes.json")
     const json = await notes.json()
-    const patchViewer = new PatchViewer(json)
-    patchViewer.render(true)
+    new PatchViewer(json).render(true)
 }
 
 
@@ -61,7 +63,7 @@ export default function migrateWorld() {
         //betaWarning()
         await setupDefaulTokenConfig()
         const currentVersion = await game.settings.get("dsk", "migrationVersion")
-        const NEEDS_MIGRATION_VERSION = 30
+        const NEEDS_MIGRATION_VERSION = 31
         const needsMigration = currentVersion < NEEDS_MIGRATION_VERSION
 
         if (!needsMigration) return;

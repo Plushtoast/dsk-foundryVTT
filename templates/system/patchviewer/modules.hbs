@@ -1,0 +1,41 @@
+<div class="tab scrollable store {{tabs.content.cssClass}}" data-tab="content" data-group="{{tabs.content.group}}">
+    <section class="store-hero">
+        <div>
+            <h2>{{localize "dsk.patchViewer.modules.hero"}}</h2>
+            <p>{{localize "dsk.patchViewer.modules.pitch" installed=installed total=moduleCount}}</p>
+        </div>
+        <a class="store-shop" href="{{shopUrl}}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-cart-shopping"></i> {{localize "dsk.patchViewer.modules.openShop"}}
+        </a>
+    </section>
+    <div class="store-toolbar">
+        <input type="search" class="store-search" placeholder="{{localize 'dsk.patchViewer.modules.search'}}">
+        <nav class="store-toc">
+            {{#each modules}}
+            <button type="button" data-action="scrollToCategory" data-target="category-{{id}}">{{name}} <small>{{owned}}/{{items.length}}</small></button>
+            {{/each}}
+        </nav>
+    </div>
+    {{#each modules}}
+    <section class="store-category" id="category-{{id}}">
+        <h3>{{name}}</h3>
+        <div class="store-grid">
+            {{#each items}}
+            <article class="store-card {{#if owned}}store-card--owned{{/if}}">
+                <a class="store-card__cover" href="{{href}}" target="_blank" rel="noopener">
+                    <img src="{{image}}" alt="{{label}}">
+                    {{#if owned}}<span class="store-card__owned"><i class="fa-solid fa-check"></i> {{localize "dsk.patchViewer.modules.owned"}}</span>{{/if}}
+                </a>
+                <div class="store-card__body">
+                    <h4 class="store-card__title">{{label}}</h4>
+                    <p class="store-card__text">{{text}}</p>
+                    {{#unless owned}}
+                    <a class="store-card__buy" href="{{href}}" target="_blank" rel="noopener">{{localize "dsk.patchViewer.modules.buy"}}</a>
+                    {{/unless}}
+                </div>
+            </article>
+            {{/each}}
+        </div>
+    </section>
+    {{/each}}
+</div>
