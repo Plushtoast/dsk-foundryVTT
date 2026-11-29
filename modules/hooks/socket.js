@@ -1,9 +1,9 @@
-import MerchantSheetDSK from "../actor/merchant-sheet.js"
-import OnUseEffect from "../system/onUseEffects.js"
-import DSKActiveEffectConfig from "../status/active_effects.js"
-import { dropToGround } from "./itemDrop.js"
-import OpposedDSK from "../system/opposeddsk.js"
-import DSKUtility from "../system/dsk_utility.js"
+import MerchantSheetDSK from "../applications/sheets/actor/merchant-sheet.js"
+import OnUseEffect from "../rules/automation/onUseEffects.js"
+import DSKActiveEffectConfig from "../applications/sheets/active-effect/active_effect_config.js"
+import { dropToGround } from "../helpers/item/item-drop.js"
+import OpposedDSK from "../dice/opposed-dsk.js"
+import DSKUtility from "../helpers/utility-dsk.js"
 
 export function connectSocket() {
     game.socket.on("system.dsk", data => {

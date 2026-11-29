@@ -1,6 +1,6 @@
 import { DSKDataModel } from '../../abstract.js';
 import DSKNumberField from '../../fields/dsk_number_field.js';
-import DSK from '../../../system/config.js';
+import DSK from '../../../config/config-dsk.js';
 
 const { SchemaField, NumberField, StringField, BooleanField } = foundry.data.fields;
 

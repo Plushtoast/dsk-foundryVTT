@@ -3,7 +3,7 @@ import DescriptionTemplate from './templates/description.js';
 import APValueTemplate from './templates/apvalue.js';
 import MaxTemplate from './templates/max.js';
 import RequirementsTemplate from './templates/requirements.js';
-import DSK from '../../system/config.js';
+import DSK from '../../config/config-dsk.js';
 
 const { SchemaField, StringField, NumberField, HTMLField } = foundry.data.fields;
 

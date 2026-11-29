@@ -1,5 +1,5 @@
-import DSKUtility from "../system/dsk_utility.js"
-import { DSKCombatTracker } from "./combat_tracker.js"
+import DSKUtility from "../helpers/utility-dsk.js"
+import { DSKCombatTracker } from "../applications/sidebar/combat_tracker.js"
 
 export function setupKeybindings() {    
     game.keybindings.register("dsk", "combatTrackerNext", {

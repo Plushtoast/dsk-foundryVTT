@@ -3,7 +3,7 @@ import DescriptionTemplate from './templates/description.js';
 import EquipmentTemplate from './templates/equipment.js';
 import ObfuscableTemplate from './templates/obfuscable.js';
 import WornTemplate from './templates/worn.js';
-import DSK from '../../system/config.js';
+import DSK from '../../config/config-dsk.js';
 
 const { StringField, NumberField } = foundry.data.fields;
 

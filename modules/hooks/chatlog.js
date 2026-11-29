@@ -1,10 +1,10 @@
-import DSKPayment from '../system/payment.js'
-import DiceDSK from '../system/dicedsk.js';
-import DSKChatAutoCompletion from '../system/chat_autocompletion.js';
-import DSKChatListeners from '../system/chat_listeners.js';
-import DSKUtility from '../system/dsk_utility.js';
-import DSKStatusEffects from '../status/status_effects.js';
-import DialogReactDSK from '../dialog/dialog-react.js';
+import DSKPayment from '../rules/payment/payment.js'
+import DiceDSK from '../dice/dice-dsk.js';
+import DSKChatAutoCompletion from '../applications/sidebar/chat_autocompletion.js';
+import DSKChatListeners from '../applications/sidebar/chat_listeners.js';
+import DSKUtility from '../helpers/utility-dsk.js';
+import DSKStatusEffects from '../documents/active-effect/status_effects.js';
+import DialogReactDSK from '../applications/apps/dialogs/dialog-react.js';
 const { getProperty } = foundry.utils
 
 export function initChatlogHooks() {

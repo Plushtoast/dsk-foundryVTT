@@ -1,7 +1,7 @@
 import { ItemDataModel } from '../baseitem.js';
 import DescriptionTemplate from './templates/description.js';
-import DSK from '../../system/config.js';
-import ActorDSK from '../../actor/actor_dsk.js';
+import DSK from '../../config/config-dsk.js';
+import ActorDSK from '../../documents/actor/actor-dsk.js';
 
 const { StringField, NumberField } = foundry.data.fields;
 

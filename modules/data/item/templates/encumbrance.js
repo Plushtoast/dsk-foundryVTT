@@ -1,5 +1,5 @@
 import { DSKDataModel } from '../../abstract.js';
-import DSK from '../../../system/config.js';
+import DSK from '../../../config/config-dsk.js';
 
 const { StringField } = foundry.data.fields;
 

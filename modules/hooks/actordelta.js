@@ -1,4 +1,4 @@
-import ActorDSK from "../actor/actor_dsk.js";
+import ActorDSK from "../documents/actor/actor-dsk.js";
 
 export function setActorDelta() {
     const oldUpdate = ActorDelta._onUpdateOperation

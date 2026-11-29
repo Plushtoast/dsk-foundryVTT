@@ -1,4 +1,4 @@
-import DSK from '../../../system/config.js';
+import DSK from '../../../config/config-dsk.js';
 import { DSKDataModel } from '../../abstract.js';
 import DSKBooleanField from '../../fields/dsk_boolean_field.js';
 

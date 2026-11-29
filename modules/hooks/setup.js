@@ -1,7 +1,8 @@
-import AdvantageRulesDSK from "../system/advantage-rules.js"
-import SpecialabilityRulesDSK from "../system/specialability-rules.js"
-import BookWizard from "../wizards/adventure_wizard.js"
-import { setupConfiguration } from "./configuration.js"
+import DaylightIlluminationShader from "../canvas/rendering/daylight-illumination-shader.js";
+import AdvantageRulesDSK from "../rules/advantage-rules.js"
+import SpecialabilityRulesDSK from "../rules/specialability-rules.js"
+import BookWizard from "../applications/apps/wizards/adventure_wizard.js"
+import { setupConfiguration } from "../helpers/settings/configuration.js"
 import { setupKeybindings } from "./keybindings.js"
 import { setupScene } from "./scene.js"
 
@@ -84,22 +85,4 @@ const showForbiddenLanguageDialog = () => {
             return true;
         }
     });
-}
-
-class DaylightIlluminationShader extends foundry.canvas.rendering.shaders.AdaptiveIlluminationShader {
-    static fragmentShader =  `
-    ${this.SHADER_HEADER}
-    ${this.PERCEIVED_BRIGHTNESS}
-
-    void main() {
-        ${this.FRAGMENT_BEGIN}
-        ${this.TRANSITION}
-       
-        // Darkness
-        framebufferColor = max(framebufferColor, colorBackground);        
-        // Elevation
-        finalColor = mix(finalColor, max(finalColor, smoothstep( 0.1, 1.0, finalColor ) * 10.0), 1.0) * depth;        
-        // Final
-        gl_FragColor = vec4(finalColor, 1.0);
-      }`;
 }

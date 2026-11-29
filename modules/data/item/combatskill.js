@@ -2,9 +2,9 @@ import { ItemDataModel } from '../baseitem.js';
 import DescriptionTemplate from './templates/description.js';
 import SkillTemplate from './templates/skill.js';
 import EncumbranceTemplate from './templates/encumbrance.js';
-import DSK from '../../system/config.js';
-import ActorDSK from '../../actor/actor_dsk.js';
-import DSKUtility from '../../system/dsk_utility.js';
+import DSK from '../../config/config-dsk.js';
+import ActorDSK from '../../documents/actor/actor-dsk.js';
+import DSKUtility from '../../helpers/utility-dsk.js';
 
 const { StringField, NumberField } = foundry.data.fields;
 

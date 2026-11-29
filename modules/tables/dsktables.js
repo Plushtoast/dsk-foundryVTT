@@ -1,6 +1,6 @@
-import DSK from "../system/config.js"
-import DSKUtility from "../system/dsk_utility.js"
-import OnUseEffect from "../system/onUseEffects.js"
+import DSK from "../config/config-dsk.js"
+import DSKUtility from "../helpers/utility-dsk.js"
+import OnUseEffect from "../rules/automation/onUseEffects.js"
 const { getProperty, mergeObject } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 

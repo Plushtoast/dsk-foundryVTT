@@ -1,26 +1,26 @@
-import ActorSheetCharacter from "../actor/actor_sheet_character.js";
-import ActorSheetCreature from "../actor/actor_sheet_creature.js";
-import ActorSheetNPC from "../actor/actor_sheet_npc.js";
-import ItemSheetDSK from "../item/item_sheet_dsk.js";
-import DSKJournalSheet from "../journal/journal_sheet.js";
-import DPS from "../system/derepositioningsystem.js";
-import { setupHandlebars } from "./handlebars.js";
+import ActorSheetCharacter from "../applications/sheets/actor/character-sheet.js";
+import ActorSheetCreature from "../applications/sheets/actor/creature-sheet.js";
+import ActorSheetNPC from "../applications/sheets/actor/npc-sheet.js";
+import ItemSheetDSK from "../applications/sheets/item/item-sheet.js";
+import DSKJournalSheet from "../applications/sheets/journal/journal_sheet.js";
+import DPS from "../rules/automation/derepositioningsystem.js";
+import { setupHandlebars } from "../applications/handlebars.js";
 import { setupJournal } from "./journal.js";
 import { setupMacros } from "./macro_support.js";
 import { initReady } from "./ready.js";
 import { initSetup } from "./setup.js";
 import { initSidebar } from "./sidebar.js";
 import { initActorHooks } from "./actor.js"
-import { initDSN } from "./dicesonice.js";
+import { initDSN } from "../applications/dice/dice-so-nice.js";
 import { initChatlogHooks } from "./chatlog.js"
-import { initTokenHUD } from "./tokenHUD.js"
-import { initRollsFunction } from "../system/dskrolls.js"
-import DSKActiveEffectConfig from "../status/active_effects.js";
-import MerchantSheetDSK from "../actor/merchant-sheet.js"
-import CreatureMerchantSheetDSK from "../actor/creature-merchant-sheet.js"
-import CharacterSheetMerchantDSK from "../actor/character-merchant-sheet.js"
-import migrateWorld from "../system/migrator.js";
-import { initChatContext } from "./chat_context.js";
+import { initTokenHUD } from "../applications/hud/token-hud.js"
+import { initRollsFunction } from "../dice/dskrolls.js"
+import DSKActiveEffectConfig from "../applications/sheets/active-effect/active_effect_config.js";
+import MerchantSheetDSK from "../applications/sheets/actor/merchant-sheet.js"
+import CreatureMerchantSheetDSK from "../applications/sheets/actor/creature-merchant-sheet.js"
+import CharacterSheetMerchantDSK from "../applications/sheets/actor/character-merchant-sheet.js"
+import migrateWorld from "../helpers/maintenance/migrator.js";
+import { initChatContext } from "../applications/sidebar/chat/chat-context.js";
 import { initHook } from "./nobgmapnote.js";
 import { setActorDelta } from "./actordelta.js";
 

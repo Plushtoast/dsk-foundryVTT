@@ -1,7 +1,7 @@
 import { DSKDataModel } from '../../abstract.js';
-import DSK from '../../../system/config.js';
-import DSKUtility from '../../../system/dsk_utility.js';
-import ActorDSK from '../../../actor/actor_dsk.js';
+import DSK from '../../../config/config-dsk.js';
+import DSKUtility from '../../../helpers/utility-dsk.js';
+import ActorDSK from '../../../documents/actor/actor-dsk.js';
 
 const { StringField, NumberField } = foundry.data.fields;
 

@@ -1,4 +1,4 @@
-import DSKUtility from "../system/dsk_utility.js";
+import DSKUtility from "../helpers/utility-dsk.js";
 
 const { getProperty } = foundry.utils
 

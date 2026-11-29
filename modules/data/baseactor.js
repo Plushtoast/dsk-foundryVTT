@@ -1,6 +1,6 @@
-import DSKUtility from '../system/dsk_utility.js';
-import DSK from '../system/config.js';
-import SpecialabilityRulesDSK from '../system/specialability-rules.js';
+import DSKUtility from '../helpers/utility-dsk.js';
+import DSK from '../config/config-dsk.js';
+import SpecialabilityRulesDSK from '../rules/specialability-rules.js';
 import { DSKDataModel } from './abstract.js';
 
 const { getProperty } = foundry.utils;

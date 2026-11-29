@@ -1,13 +1,13 @@
-import ItemDSK from "../item/item_dsk.js"
-import DidYouKnow from "../system/didyouknow.js"
-import DSKUtility from "../system/dsk_utility.js"
-import DSKTutorial from "../system/tutorial.js"
-import { connectHook } from "./itemDrop.js"
-import { setEnrichers } from "./texteditor.js"
-import DSKIniTracker from "../system/dsk-ini-tracker.js"
-import TokenHotbar2 from "../system/tokenHotbar2.js"
+import ItemDSK from "../documents/item/item-dsk.js"
+import DidYouKnow from "../helpers/didyouknow.js"
+import DSKUtility from "../helpers/utility-dsk.js"
+import DSKTutorial from "../applications/sidebar/tutorial.js"
+import { connectHook } from "../helpers/item/item-drop.js"
+import { setEnrichers } from "../helpers/enrichers.js"
+import DSKIniTracker from "../applications/sidebar/dsk-ini-tracker.js"
+import TokenHotbar2 from "../applications/hud/tokenHotbar2.js"
 
-import { initImagePopoutTochat } from "./imagepopouttochat.js"
+import { initImagePopoutTochat } from "../applications/sidebar/chat/image-popout.js"
 import { connectSocket } from "./socket.js"
 
 export function initReady(){
