@@ -21,6 +21,13 @@
     <div class="card-content" data-tooltip="{{preData.calculatedSpellModifiers.description}}">
         <b>{{localize "dsk.cost"}}</b>: {{preData.calculatedSpellModifiers.finalcost}} <span class="costCheck"></span>
     </div>
+    {{#if abilityMacro}}
+    <div class="row-section" style="margin-top:10px">
+        <div class="col two center">
+            <button class="abilityMacro selfButton" data-tooltip="dsk.TT.abilityMacro">{{localize "dsk.ActiveEffects.abilityMacro"}}</button>
+        </div>
+    </div>
+    {{/if}}
     {{#if (or hasAreaTemplate applyEffect)}}
     <div class="row-section" style="margin-top:10px">
         {{#if applyEffect}}

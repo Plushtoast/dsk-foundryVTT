@@ -525,6 +525,7 @@ export default class DSKActiveEffectConfig extends foundry.applications.sheets.A
                 ph: "1",
             },
             { name: AePCost, val: "system.aepModifier", mode: 2, ph: "1" },
+            { name: _loc("dsk.fallingHeightReduction"), val: "system.fallingHeightReduction", mode: 2, ph: "2" },
             { name: `${skill} - ${FW}`, val: "system.skillModifiers.FW", mode: 0, ph: demo },
             { name: `${skill} - ${FP}`, val: "system.skillModifiers.FP", mode: 0, ph: demo },
             { name: `${skill} - ${stepValue}`, val: "system.skillModifiers.step", mode: 0, ph: demo },

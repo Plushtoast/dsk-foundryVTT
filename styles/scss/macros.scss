@@ -1,0 +1,97 @@
+.dsk-macro {
+  --macro-success: #18940f;
+  --macro-failure: #b30000;
+  font-family: var(--normalFont), sans-serif;
+
+  .macro-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+  }
+
+  .macro-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .macro-symbol {
+    width: 28px;
+    border: none;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .macro-rule {
+    margin: 6px 0;
+    border: 0;
+    border-top: 1px solid var(--sheet-border);
+  }
+
+  .macro-name {
+    margin: 6px 0 0;
+    font-weight: bold;
+  }
+
+  .macro-panel {
+    margin-top: 10px;
+  }
+
+  .macro-status {
+    text-align: center;
+    font-weight: bold;
+
+    &.is-success {
+      color: var(--macro-success);
+    }
+
+    &.is-failure {
+      color: var(--macro-failure);
+    }
+  }
+
+  .macro-heading {
+    margin: 8px 0 4px;
+    text-align: left;
+  }
+
+  .macro-details {
+    cursor: pointer;
+    text-align: left;
+
+    summary {
+      font-weight: bold;
+      color: var(--dskcolor);
+      text-align: center;
+    }
+  }
+
+  .macro-details-body {
+    margin-top: 6px;
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 3px;
+    line-height: 1.4;
+  }
+
+  .macro-note {
+    font-size: 0.9em;
+    color: #555;
+  }
+
+  .macro-gm {
+    margin: 8px 0 0;
+    text-align: left;
+
+    b {
+      color: var(--macro-failure);
+    }
+  }
+
+  .macro-duration {
+    margin-bottom: 0;
+    text-align: center;
+  }
+}

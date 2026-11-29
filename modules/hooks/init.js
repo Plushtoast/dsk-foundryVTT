@@ -7,6 +7,7 @@ import DPS from "../rules/automation/derepositioningsystem.js";
 import { setupHandlebars } from "../applications/handlebars.js";
 import { setupJournal } from "./journal.js";
 import { setupMacros } from "./macro_support.js";
+import { setupAbilityMacros } from "./ability_macros.js";
 import { initReady } from "./ready.js";
 import { initSetup } from "./setup.js";
 import { initSidebar } from "./sidebar.js";
@@ -28,6 +29,7 @@ export function initHooks() {
     setupJournal()
     setupHandlebars()
     setupMacros()
+    setupAbilityMacros()
     initSidebar()
     initActorHooks()
     initDSN()

@@ -66,4 +66,33 @@
         </div>
         {{/each}}
     </div>
+    {{#if showOnUseActions}}
+    <div class="row-section wrap">
+        <div class="col row-section skills table-title">
+            <div class="col ten"></div>
+            <div class="col two">{{localize "dsk.SHEET.onUseActions"}}</div>
+            <div class="col ten right flexrow flexAlignCenter">
+                {{#if canEditMacros}}
+                <button type="button" class="icon noBorder dskdesignbutton fa fa-plus" data-action="addOnUseAction" data-tooltip="dsk.SHEET.addOnUseAction"></button>
+                {{/if}}
+            </div>
+        </div>
+        {{#each onUseActions as |action|}}
+        <div class="row-section col skills statusEffect" data-on-use-action-id="{{action.id}}">
+            <div class="col ten">
+                <img src="{{action.img}}" data-tooltip="{{action.name}}">
+            </div>
+            <div class="col two">
+                <span>{{action.name}}</span>
+            </div>
+            {{#if ../canEditMacros}}
+            <div class="col ten right">
+                <a data-action="editOnUseAction" data-id="{{action.id}}" data-tooltip="dsk.SHEET.editOnUseAction"><i class="fa fa-edit"></i></a>
+                <a data-action="deleteOnUseAction" data-id="{{action.id}}" data-tooltip="dsk.SHEET.removeOnUseAction"><i class="fa fa-trash"></i></a>
+            </div>
+            {{/if}}
+        </div>
+        {{/each}}
+    </div>
+    {{/if}}
 </div>

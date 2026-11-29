@@ -64,9 +64,10 @@ export class ItemDataModel extends DSKDataModel {
    * @param {Object} item - The item to check
    */
   _setOnUseEffect(item) {
-    if (foundry.utils.getProperty(item, 'flags.dsk.onUseEffect')) {
-      item.onUseEffect = true;
-    }
+    const actions = Object.values(foundry.utils.getProperty(item, 'system.onUseActions') || {});
+    const embedded = actions.some((action) => String(action?.macro || '').trim());
+    const legacy = String(foundry.utils.getProperty(item, 'flags.dsk.onUseEffect') || '').trim();
+    if (embedded || legacy) item.OnUseEffect = true;
   }
 
   /**

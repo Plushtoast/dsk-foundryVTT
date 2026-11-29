@@ -12,6 +12,8 @@ import DSKUtility from "../helpers/utility-dsk.js"
 import RequestRoll from "../rules/queries/request-roll.js"
 import SpecialabilityRulesDSK from "../rules/specialability-rules.js"
 import TraitRulesDSK from "../rules/trait_rules.js"
+import MacroRegistry from "../macros/registry.js"
+import ChargedStrikeDSK from "../rules/automation/charged-strike.js"
 const { mergeObject, deepClone, getProperty, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -447,8 +449,14 @@ export default class DiceDSK{
             damage = damage * 3
             damageBonusDescription.push(_loc("dsk.doubleDamage"))
         }
+
         for (const el of dmgMultipliers) {
             damage = damage * el.val
+        }
+        const strike = await ChargedStrikeDSK.consume(this._getActorFromTestData(testData), weapon?.name)
+        if (strike) {
+            damage += strike.bonus
+            damageBonusDescription.push(`${strike.name} +${strike.bonus}`)
         }
         result["armorPen"] = armorPen
         result["damagedescription"] = damageBonusDescription.join(", ")
@@ -622,6 +630,8 @@ export default class DiceDSK{
         const preData = deepClone(testData.preData)
         const hideDamage = rerenderMessage ? rerenderMessage.flags.data.hideDamage : preData.mode == "attack"
         await Hooks.call("postProcessDSKRoll", chatOptions, testData, rerenderMessage, hideDamage)
+        const abilityFlag = MacroRegistry.flag
+        const abilityMacro = chatOptions.flags?.[abilityFlag.scope]?.[abilityFlag.ability] || null
         delete preData.extra.actor
         delete testData.actor
         delete testData.preData
@@ -639,6 +649,7 @@ export default class DiceDSK{
             modifierList: preData.situationalModifiers.filter((x) => x.value != 0),
             applyEffect,
             hasAreaTemplate,
+            abilityMacro,
         }
 
         if (preData.advancedModifiers) {
@@ -676,7 +687,9 @@ export default class DiceDSK{
             hideData: chatData.hideData,
             hideDamage: chatData.hideDamage,
             isDSKRoll: true,
+            [abilityFlag.ability]: abilityMacro,
         }
+        if (abilityMacro) chatOptions[`flags.${abilityFlag.scope}.${abilityFlag.ability}`] = abilityMacro
 
         if (!rerenderMessage) {
             chatOptions["content"] = await renderTemplate(chatOptions.template, chatData)
@@ -1214,6 +1227,13 @@ export default class DiceDSK{
                 const id = elem.parents(".message").attr("data-message-id")
                 const mode = ev.currentTarget.dataset.target
                 await DSKActiveEffectConfig.applyEffect(id, mode) 
+            })
+        })
+        html.on("click", ".abilityMacro", async (ev) => {
+            DiceDSK.wrapLock(ev, async (ev, elem) => {
+                const id = elem.parents(".message").attr("data-message-id")
+                const { runAbilityMacro } = await import("../hooks/ability_macros.js")
+                await runAbilityMacro(id)
             })
         })
         html.on("click", ".applyTableEffect", async(ev) => {

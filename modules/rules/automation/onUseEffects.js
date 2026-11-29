@@ -47,7 +47,22 @@ export default class OnUseEffect {
         }
         if (!this.item.actor) return;
 
-        const macro = OnUseEffect.getOnUseEffect(this.item);
+        const actions = OnUseEffect.executableActions(this.item);
+        let macro = actions[0]?.macro || "";
+        if (actions.length > 1) {
+            macro = await foundry.applications.api.DialogV2.wait({
+                window: { title: "dsk.SHEET.onUseEffect" },
+                buttons: [
+                    ...actions.map((action) => ({
+                        action: action.id,
+                        label: action.name,
+                        callback: () => action.macro,
+                    })),
+                    { action: "cancel", label: "dsk.cancel", callback: () => "" },
+                ],
+            });
+        }
+        if (!String(macro || "").trim()) return;
         const body = `(async () => {${macro}})()`;
         const fn = Function("item", "actor", body);
         try {
@@ -61,8 +76,26 @@ export default class OnUseEffect {
         }
     }
 
+    static executableActions(item) {
+        const actions = Object.entries(item?.system?.onUseActions || {})
+            .map(([id, action]) => ({
+                id,
+                name: action?.name || item?.name || "",
+                macro: action?.macro || "",
+            }))
+            .filter((action) => action.macro.trim());
+        if (actions.length) return actions;
+        const legacy = item?.getFlag?.("dsk", "onUseEffect") ?? item?.flags?.dsk?.onUseEffect;
+        const macro = String(legacy || "").trim();
+        return macro ? [{ id: "legacy", name: item?.name || "", macro }] : [];
+    }
+
+    static embeddedMacro(item) {
+        return OnUseEffect.executableActions(item).length > 0;
+    }
+
     static getOnUseEffect(item) {
-        return item.getFlag("dsk", "onUseEffect");
+        return OnUseEffect.executableActions(item)[0]?.macro || "";
     }
 
     async automatedAnimation(successLevel, options = {}) {

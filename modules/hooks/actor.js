@@ -1,6 +1,7 @@
 import { AskForNameDialog } from "../applications/apps/dialogs/ask-for-name-dialog.js";
 import DSKActiveEffectConfig from "../applications/sheets/active-effect/active_effect_config.js"
 import AdvantageRulesDSK from "../rules/advantage-rules.js"
+import LinkedItemDSK from "../rules/automation/linked-item.js"
 import DSKUtility from "../helpers/utility-dsk.js"
 const { hasProperty, getProperty, mergeObject } = foundry.utils
 
@@ -11,6 +12,7 @@ export function initActorHooks() {
 
         const actor = effect.parent
         if (actor && actor.documentName == "Actor") {
+            LinkedItemDSK.release(effect)
             const statusesId = [...effect.statuses][0]
             if (statusesId == "bloodrush") {
                 actor.addCondition("stunned", 4, false, false)

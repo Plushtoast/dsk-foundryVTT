@@ -1,0 +1,10 @@
+<div class="dsk dsk-macro">
+    {{> systems/dsk/templates/macros/parts/header.hbs title=basisEffektName symbol=icon kicker="Wirkungsende"}}
+    <div class="dskbox2 macro-panel">
+        <div>{{{beschreibung}}}</div>
+        <p class="macro-note">Einheiten und Erschwernisse verfliegen.</p>
+        <hr class="macro-rule">
+        <p class="macro-heading"><b>Effekt beendet auf:</b></p>
+        {{> systems/dsk/templates/macros/parts/list.hbs items=namen}}
+    </div>
+</div>

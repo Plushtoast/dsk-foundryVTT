@@ -45,6 +45,7 @@ export class ActorDataModel extends DSKDataModel {
       rangeStats: this._createRangeStatsStructure(),
       totalArmor: 0,
       carryModifier: 0,
+      fallingHeightReduction: 0,
     });
 
     // Initialize gear modifiers for stats

@@ -1,5 +1,6 @@
 import { ItemDataModel } from '../baseitem.js';
 import DescriptionTemplate from './templates/description.js';
+import OnUseTemplate from './templates/onuse.js';
 import APValueTemplate from './templates/apvalue.js';
 import MaxTemplate from './templates/max.js';
 import RequirementsTemplate from './templates/requirements.js';
@@ -10,9 +11,10 @@ const { SchemaField, StringField, HTMLField } = foundry.data.fields;
  * DataModel for Disadvantage items
  */
 export default class DisadvantageData extends ItemDataModel.mixin(
-  DescriptionTemplate, 
-  APValueTemplate, 
-  MaxTemplate, 
+  OnUseTemplate,
+  DescriptionTemplate,
+  APValueTemplate,
+  MaxTemplate,
   RequirementsTemplate
 ) {
   static defineSchema() {

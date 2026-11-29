@@ -1,0 +1,30 @@
+<div class="dsk dsk-macro">
+    {{> systems/dsk/templates/macros/parts/header.hbs title=gabenName symbol=symbol}}
+    <div class="dskbox2 macro-panel">
+        {{#if beschreibung}}
+        {{> systems/dsk/templates/macros/parts/details.hbs titel=detailsTitel inhalt=beschreibung}}
+        <hr class="macro-rule">
+        {{/if}}
+        {{#if angewendet}}
+        <p class="macro-status {{#if erfolgreich}}is-success{{else}}is-failure{{/if}}">{{#if erfolgreich}}Erfolg{{else}}Misserfolg{{/if}}</p>
+        {{/if}}
+        {{#if wirkender}}
+        <p class="macro-heading"><b>Wirkender:</b></p>
+        {{> systems/dsk/templates/macros/parts/list.hbs items=wirkenderItems}}
+        {{/if}}
+        {{#each rollen}}
+        <p class="macro-heading"><b>{{rolle}}:</b></p>
+        {{> systems/dsk/templates/macros/parts/list.hbs items=namen}}
+        {{/each}}
+        {{#if misserfolge}}
+        <hr class="macro-rule">
+        <p class="macro-status is-failure">Misserfolg</p>
+        {{> systems/dsk/templates/macros/parts/list.hbs items=misserfolge}}
+        {{/if}}
+        {{{hinweis}}}
+        {{#if dauerText}}
+        <hr class="macro-rule">
+        <p class="macro-duration"><b>Wirkungsdauer:</b> {{dauerText}}</p>
+        {{/if}}
+    </div>
+</div>

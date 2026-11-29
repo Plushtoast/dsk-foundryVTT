@@ -397,7 +397,8 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
 
     static async _chFallingDamage(ev, target) {
         ev.preventDefault();
-        // Falling damage logic
+        const { default: FallingDamageDSK } = await import("../../../rules/automation/falling-damage.js")
+        return FallingDamageDSK.setup(this.actor, this.getTokenId())
     }
 
     static async _chRollCombat(ev, target) {

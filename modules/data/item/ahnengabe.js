@@ -57,7 +57,7 @@ export default class AhnengabeData extends ItemDataModel.mixin(DescriptionTempla
    * Prepare the item for display in an embedded sheet (actor sheet)
    * @returns {Object} The prepared item data
    */
-  prepareEmbeddedItemSheet() {
+    prepareEmbeddedItemSheet() {
     const item = super.prepareEmbeddedItemSheet();
     this._prepareItemAdvancementCost(item)
     this.constructor._calculatePW(item, this.actor.system)

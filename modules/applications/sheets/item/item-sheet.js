@@ -104,6 +104,9 @@ export default class ItemSheetDSK extends AppV2Mixin(foundry.applications.api.Ha
         ownerActions: {
             advanceStep: this.advanceWrapper,
             refundStep: this.advanceWrapper,
+            addOnUseAction: this.addOnUseAction,
+            editOnUseAction: this.editOnUseAction,
+            deleteOnUseAction: this.deleteOnUseAction,
             statusAdd: function () {
                 DSKStatusEffects.createCustomEffect(this.item, '', this.item.name);
             },
@@ -289,7 +292,50 @@ export default class ItemSheetDSK extends AppV2Mixin(foundry.applications.api.Ha
     }
 
     async _handleDrop(dragData) {
-        // Subclasses can override this
+        if (dragData?.type !== "Macro" || typeof this.item.system.addOnUseAction !== "function" || !this.item.isOwner) return
+        const pack = dragData.uuid?.match(/Compendium\.(.+)\.Macro\./)?.[1]
+        if (!pack) return
+        const macro = `await this.callMacro(${JSON.stringify(pack)}, ${JSON.stringify(dragData.name || "")})`
+        await this.item.system.addOnUseAction({
+            name: dragData.name || this.item.name,
+            img: dragData.img || this.item.img,
+            macro,
+        })
+    }
+
+    onUseSheetContext() {
+        const actions = this.item.system.onUseActions || {}
+        return {
+            showOnUseActions: true,
+            canEditMacros: game.user.isGM || (this.item.isOwner && game.settings.get("dsk", "playerCanEditSpellMacro")),
+            onUseActions: Object.entries(actions).map(([id, action]) => ({ id, ...action })),
+        }
+    }
+
+    static async addOnUseAction() {
+        if (!this._canEditOnUse()) return
+        const formData = await this.item.system.openOnUseActionDialog()
+        if (!formData) return
+        await this.item.system.addOnUseAction(formData)
+    }
+
+    static async editOnUseAction(event, target) {
+        if (!this._canEditOnUse()) return
+        const id = target.dataset.id
+        const current = this.item.system.onUseActions?.[id]
+        if (!current) return
+        const formData = await this.item.system.openOnUseActionDialog({ id, ...current })
+        if (!formData) return
+        await this.item.system.updateOnUseAction(id, formData)
+    }
+
+    static async deleteOnUseAction(event, target) {
+        if (!this._canEditOnUse()) return
+        await this.item.system.removeOnUseAction(target.dataset.id)
+    }
+
+    _canEditOnUse() {
+        return game.user.isGM || (this.item.isOwner && game.settings.get("dsk", "playerCanEditSpellMacro"))
     }
 }
 
@@ -750,6 +796,7 @@ class ItemSheetAdvantage extends ItemSheetDSK{
     async _prepareContext(options){
         const data = await super._prepareContext(options)
         data.enrichedRule = await TextEditor.enrichHTML(getProperty(this.item.system, "rule"), { secrets: this.item.isOwner })
+        mergeObject(data, this.onUseSheetContext())
         return data
     }
 
@@ -798,7 +845,8 @@ class ItemSheetSpecialability extends ItemSheetDSK{
             categories: DSK.specialAbilityCategories,
             subCategories: DSK.combatSkillSubCategories,
             enrichedRule: await TextEditor.enrichHTML(getProperty(this.item.system, "rule"), { secrets: this.item.isOwner }),
-            canOnUseEffect: game.user.isGM || await game.settings.get("dsk", "playerCanEditSpellMacro")
+            canOnUseEffect: game.user.isGM || await game.settings.get("dsk", "playerCanEditSpellMacro"),
+            ...this.onUseSheetContext()
         })
         return data
     }
@@ -864,7 +912,7 @@ class ItemSheetAhnengabe extends ItemSheetDSK{
         mergeObject(data, {
             characteristics: DSK.characteristics,
             StFs: DSK.StFs,
-            resistances: DSK.magicResistanceModifiers  
+            resistances: DSK.magicResistanceModifiers
         })
         return data
     }

@@ -3,6 +3,7 @@ import DSK from "../../config/config-dsk.js"
 import DSKUtility from "../../helpers/utility-dsk.js"
 import { showPatchViewer } from "../../helpers/maintenance/migrator.js"
 import RuleChaos from "../../rules/rule_chaos.js"
+import FallingDamageDSK from "../../rules/automation/falling-damage.js"
 const { duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -16,6 +17,7 @@ export default class DSKChatListeners {
         html.on('click', '.functionswitch', (ev) => RuleChaos[ev.currentTarget.dataset.function](ev))
         html.on('click', '.panToToken', ev => DSKChatListeners.panToToken(ev))
         html.on('click', '.popoutImage', ev => showPopout(ev))
+        html.on('click', '.applyFallingDamage', ev => FallingDamageDSK.apply(ev))
     }
 
     static async panToToken(ev) {
