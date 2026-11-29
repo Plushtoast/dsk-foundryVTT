@@ -14,7 +14,7 @@ export default class GabeDSK {
         return String(item?.system?.distribution || "").split("(")[0].trim()
     }
 
-    static async anwenden({ actor, item, testData, qs, keys, changes = [], statuses = [], hinweis = "", ziele, extra, ausserhalb = [] } = {}) {
+    static async anwenden({ actor, item, testData, qs, keys, changes = [], statuses = [], hinweis = "", ziele, extra, extraFor, ausserhalb = [] } = {}) {
         const caster = TokenDSK.caster({ actor, testData })
         if (!caster) return notifications.warn(TokenDSK.errors.select)
         if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
@@ -35,7 +35,6 @@ export default class GabeDSK {
         const mismatched = targets.find(ziel => WesenDSK.mismatches(ziel, item))
         if (mismatched) WesenDSK.warnCategory(mismatched, item)
         const resolvedChanges = typeof changes === "function" ? changes(quality, caster) : changes
-        const resolvedExtra = typeof extra === "function" ? extra(quality, caster) : extra
         const scope = EffektDSK.flag.scope
         if (keys.ende && keys.endeText) EffektEndeDSK.register(keys.ende, keys.name, keys.endeText)
         const body = await GabenUiDSK.effectBody({ beschreibung, hinweis, dauerText: parsed.text })
@@ -43,6 +42,9 @@ export default class GabeDSK {
         const missed = []
         for (const ziel of targets) {
             await EffektDSK.deleteWhere(ziel, effect => effect.getFlag(scope, keys.own) === true && effect.getFlag(scope, EffektDSK.flag.caster) === caster.uuid)
+            const resolvedExtra = typeof extraFor === "function"
+                ? extraFor(ziel, quality, caster)
+                : (typeof extra === "function" ? extra(quality, caster) : extra)
             const effect = await EffektDSK.apply({
                 name: keys.name,
                 ahne: keys.ahne,

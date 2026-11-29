@@ -14,6 +14,8 @@ import SpecialabilityRulesDSK from "../rules/specialability-rules.js"
 import TraitRulesDSK from "../rules/trait_rules.js"
 import MacroRegistry from "../macros/registry.js"
 import ChargedStrikeDSK from "../rules/automation/charged-strike.js"
+import PeacefulAuraDSK from "../rules/automation/peaceful-aura.js"
+import SparkPeltDSK from "../rules/automation/spark-pelt.js"
 const { mergeObject, deepClone, getProperty, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -86,6 +88,12 @@ export default class DiceDSK{
         
         if (testData.extra.options.moreModifiers != undefined) {
             situationalModifiers.push(...testData.extra.options.moreModifiers)
+        }
+
+        if (testData.mode === "attack") {
+            const gate = await PeacefulAuraDSK.gate(this._getActorFromTestData(testData))
+            if (gate?.abort) return null
+            if (gate?.modifier) situationalModifiers.push(gate.modifier)
         }
 
         let targets = []
@@ -457,6 +465,10 @@ export default class DiceDSK{
         if (strike) {
             damage += strike.bonus
             damageBonusDescription.push(`${strike.name} +${strike.bonus}`)
+        }
+        const attacker = this._getActorFromTestData(testData)
+        for (const token of game.user?.targets || []) {
+            if (await SparkPeltDSK.discharge(attacker, token.actor)) break
         }
         result["armorPen"] = armorPen
         result["damagedescription"] = damageBonusDescription.join(", ")
@@ -836,6 +848,7 @@ export default class DiceDSK{
 
 
     static async rollCombatTrait(testData) {
+        if (testData.mode == "attack") await PeacefulAuraDSK.breakOffense(this._getActorFromTestData(testData))
         let source = testData.source //.system == undefined ? testData.source : testData.source.system
         const isMelee = source.system.traitType == "meleeAttack"
         let weapon = source
@@ -869,6 +882,7 @@ export default class DiceDSK{
     }
 
     static async rollWeapon(testData) {
+        if (testData.mode == "attack") await PeacefulAuraDSK.breakOffense(this._getActorFromTestData(testData))
         let weapon
 
         let source = testData.source

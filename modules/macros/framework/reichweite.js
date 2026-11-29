@@ -5,6 +5,14 @@ export default class ReichweiteDSK {
         step: "schritt"
     }
 
+    static meters(text, qs) {
+        const clean = String(text || "").toLowerCase()
+        if (!clean.includes("meter")) return null
+        const amount = clean.match(/(\d+)/)
+        if (!amount) return null
+        return Math.max(0, Math.floor(Number(qs) || 0)) * Number(amount[1])
+    }
+
     static steps(text) {
         const clean = String(text || "").trim().toLowerCase()
         if (!clean || clean === this.word.self || clean === this.word.touch) return null

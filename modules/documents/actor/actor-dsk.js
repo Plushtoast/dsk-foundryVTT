@@ -1378,7 +1378,9 @@ export default class ActorDSK extends Actor {
     }
   }
 
-  async basicTest({ testData, cardOptions }, options = {}) {
+  async basicTest(setupData, options = {}) {
+    if (!setupData?.testData) return null
+    let { testData, cardOptions } = setupData
     testData = await DiceDSK.rollDices(testData, cardOptions);
     let result = await DiceDSK.rollTest(testData);
 
@@ -1473,8 +1475,19 @@ export default class ActorDSK extends Actor {
     }
   }
 
-  async applyDamage(amount) {
-    const newVal = Math.min(this.system.stats.LeP.max, this.system.stats.LeP.value - amount);
+  async applyDamage(amount, options = {}) {
+    let total = Number(amount) || 0
+    if (!options.shared && total > 0) {
+      const { default: SharedPainDSK } = await import("../../rules/automation/shared-pain.js")
+      const { default: RemoteActorDSK } = await import("../../rules/automation/remote-actor.js")
+      const split = SharedPainDSK.share(this, total)
+      if (split) {
+        total = split.self
+        const partner = await fromUuid(split.partner)
+        if (partner) await RemoteActorDSK.damage(partner, split.partner)
+      }
+    }
+    const newVal = Math.min(this.system.stats.LeP.max, this.system.stats.LeP.value - total);
     await this.update({ "system.stats.LeP.value": newVal });
   }
 

@@ -47,7 +47,9 @@ export default class ItemDSK extends Item{
         return ItemDSK.getSubClass(this.type).setupDialog(ev, options, this, tokenId)
     }
 
-    async itemTest({ testData, cardOptions }, options = {}) {
+    async itemTest(setupData, options = {}) {
+        if (!setupData?.testData) return null
+        let { testData, cardOptions } = setupData
         testData = await DiceDSK.rollDices(testData, cardOptions)
         let result = await DiceDSK.rollTest(testData)
 

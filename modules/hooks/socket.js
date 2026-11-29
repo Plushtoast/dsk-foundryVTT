@@ -98,6 +98,12 @@ export function connectSocket() {
                     onUse.socketedActorTransformation(data.payload.targets, data.payload.update)
                 })
                 break
+            case "applyActorDamage":
+                fromUuid(data.payload.uuid).then(actor => actor?.applyDamage?.(data.payload.amount, { shared: true }))
+                break
+            case "deleteActorEffect":
+                fromUuid(data.payload.uuid).then(effect => effect?.delete?.())
+                break
             case "itemDrop":
                 {
                     let sourceActor = data.payload.sourceActorId ? game.actors.get(data.payload.sourceActorId) : undefined

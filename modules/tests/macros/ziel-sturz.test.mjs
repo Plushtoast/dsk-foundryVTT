@@ -1,7 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import ChargedStrikeDSK from "../../rules/automation/charged-strike.js"
+import GlyphZoneDSK from "../../rules/automation/glyph-zone.js"
 import LinkedItemDSK from "../../rules/automation/linked-item.js"
+import PeacefulAuraDSK from "../../rules/automation/peaceful-aura.js"
+import SharedPainDSK from "../../rules/automation/shared-pain.js"
+import SparkPeltDSK from "../../rules/automation/spark-pelt.js"
 import QsDSK from "../../macros/framework/qs.js"
 import ReichweiteDSK from "../../macros/framework/reichweite.js"
 import SturzDSK from "../../macros/framework/sturz.js"
@@ -16,6 +20,25 @@ test("range words stay on ReichweiteDSK", () => {
     assert.equal(ReichweiteDSK.keep(16, 16), true)
     assert.equal(ReichweiteDSK.keep(17, 16), false)
     assert.equal(ReichweiteDSK.keep(null, 16), true)
+    assert.equal(ReichweiteDSK.meters("QS x 20 Meter", 3), 60)
+    assert.equal(ReichweiteDSK.meters("16 Schritt", 3), null)
+})
+
+test("shared pain, spark pelt, peaceful aura, and a glyph area stay within the rules", () => {
+    assert.deepEqual(SharedPainDSK.halves(5), { self: 2, partner: 3 })
+    assert.deepEqual(SharedPainDSK.halves(4), { self: 2, partner: 2 })
+    assert.deepEqual(PeacefulAuraDSK.penalty(2), { willpower: 8, attack: 2 })
+    assert.equal(GlyphZoneDSK.fits(3, 4), true)
+    assert.equal(GlyphZoneDSK.fits(4, 4), false)
+    const spark = SparkPeltDSK.stored({
+        effects: [{ disabled: false, getFlag: () => 3, flags: { dsk: { sparkPelt: 3 } } }]
+    })
+    assert.equal(spark.damage, 3)
+    const link = SharedPainDSK.share({
+        effects: [{ disabled: false, getFlag: () => ({ role: "source", partner: "Actor.1" }), flags: { dsk: { sharedPain: { role: "source", partner: "Actor.1" } } } }]
+    }, 5)
+    assert.equal(link.partner, "Actor.1")
+    assert.equal(link.self, 2)
 })
 
 test("fall distance drops by two steps per QS", () => {
