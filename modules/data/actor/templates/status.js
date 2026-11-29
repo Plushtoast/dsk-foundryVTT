@@ -38,7 +38,7 @@ export default class StatusTemplate extends DSKDataModel {
         schips: new SchemaField({
           initial: new NumberField({ initial: 0, label: 'dsk.Initial' }),
           modifier: new NumberField({ initial: 0, label: 'dsk.Modifiers' }),
-          current: new NumberField({ initial: 0, label: 'dsk.current' }),
+          current: new NumberField({ initial: 0, label: 'dsk.Current' }),
           value: new NumberField({ initial: 0, label: 'dsk.value' }),
         }, { label: 'dsk.fatePoints' }),
         gs: new SchemaField({
@@ -46,12 +46,12 @@ export default class StatusTemplate extends DSKDataModel {
           modifier: new NumberField({ initial: 0, label: 'dsk.Modifiers' }),
         }, { label: 'dsk.speed' }),
         ini: new SchemaField({
-          current: new NumberField({ initial: 0, label: 'dsk.current' }),
+          current: new NumberField({ initial: 0, label: 'dsk.Current' }),
           initial: new NumberField({ initial: 0, label: 'dsk.Initial' }),
           modifier: new NumberField({ initial: 0, label: 'dsk.Modifiers' }),
           die: new StringField({ initial: '1d6', label: 'dsk.ROLL.initDie' }),
           value: new NumberField({ initial: 0, label: 'dsk.value' }),
-        }, { label: 'dsk.COMBATMODIFIER.INI' }),
+        }, { label: 'dsk.ini' }),
         regeneration: new SchemaField({
           LePTemp: new DSKNumberField({ initial: 0, label: 'dsk.SHEET.tempRegeneration' }),
           AePTemp: new DSKNumberField({ initial: 0, label: 'dsk.SHEET.tempRegeneration' }),
@@ -64,12 +64,12 @@ export default class StatusTemplate extends DSKDataModel {
         size: new StringField({ 
           initial: 'average',
           choices: DSK.sizeCategories,
-          label: 'dsk.size' 
+          label: 'dsk.sizeCategory' 
         }),
       }),
       config: new SchemaField({
-        autoBar: new BooleanField({ initial: true, label: 'dsk.SHEET.autoBar' }),
-        autoSize: new BooleanField({ initial: true, label: 'dsk.SHEET.autoSize' }),
+        autoBar: new BooleanField({ initial: true, label: 'dsk.ActorConfig.autoBar' }),
+        autoSize: new BooleanField({ initial: true, label: 'dsk.ActorConfig.autoSize' }),
       }),
       money: new NumberField({ initial: 0, label: 'dsk.money' }),
     };

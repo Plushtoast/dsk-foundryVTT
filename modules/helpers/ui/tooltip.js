@@ -69,23 +69,57 @@ export class SheetTooltip {
                 ? await this.#itemHtml(actor, target.dataset.id)
                 : "";
         if (!html || (left() && !hoverRoot.matches(":hover")) || !target.isConnected) return;
-        this.showOutside(hoverRoot, target.closest(".window-app"), html);
+        this.showOutside(hoverRoot, this.frameOf(hoverRoot), html);
     }
 
     static hoverRoot(target) {
         return target.closest(".actor-equipment-item-wrapper, .row-section.skills, .browser-item, .item") || target;
     }
 
+    static frameOf(target) {
+        return target?.closest?.(".tooltipConnector, .application, .window-app") || null;
+    }
+
     static showOutside(hoverRoot, panel, html) {
         const manager = game.tooltip;
         if (!manager) return;
+        const frame = panel?.isConnected ? panel : this.frameOf(hoverRoot);
         const tooltipEl = manager.tooltip;
         if (tooltipEl) tooltipEl.style.pointerEvents = "none";
-        const direction = panel ? outsideDirection(panel.getBoundingClientRect(), panel.ownerDocument.defaultView.innerWidth) : "RIGHT";
-        manager.activate(hoverRoot, { html, cssClass: this.CSS, direction });
-        if (panel) this.#snap(hoverRoot, panel, direction);
+        const direction = frame
+            ? outsideDirection(frame.getBoundingClientRect(), frame.ownerDocument.defaultView.innerWidth)
+            : "RIGHT";
+        const anchor = frame ? this.#placeAnchor(hoverRoot, frame, direction) : hoverRoot;
+        manager.activate(anchor, { html, cssClass: this.CSS, direction });
         this.#keep(hoverRoot);
         if (tooltipEl) tooltipEl.style.pointerEvents = "none";
+    }
+
+    static #placeAnchor(hoverRoot, frame, direction) {
+        const anchor = this.#anchorEl();
+        const point = outsideAnchor(frame.getBoundingClientRect(), hoverRoot.getBoundingClientRect(), direction);
+        anchor.style.left = `${point.left}px`;
+        anchor.style.top = `${point.top}px`;
+        return anchor;
+    }
+
+    static #anchorEl() {
+        if (this.#anchor?.isConnected) return this.#anchor;
+        const el = document.createElement("div");
+        el.className = "dsk-tooltip-anchor";
+        el.setAttribute("aria-hidden", "true");
+        Object.assign(el.style, {
+            position: "fixed",
+            width: "1px",
+            height: "1px",
+            margin: "0",
+            padding: "0",
+            border: "0",
+            pointerEvents: "none",
+        });
+        document.body.appendChild(el);
+        this.#anchor = el;
+        return el;
     }
 
     static async #itemHtml(actor, id) {
@@ -114,26 +148,6 @@ export class SheetTooltip {
             target.removeEventListener("pointerleave", onLeave);
             return left;
         };
-    }
-
-    static #snap(hoverRoot, panel, direction) {
-        const tooltip = game.tooltip?.tooltip;
-        if (!tooltip) return;
-        const pad = game.tooltip.constructor.TOOLTIP_MARGIN_PX ?? 8;
-        const view = tooltip.ownerDocument.defaultView;
-        const panelRect = panel.getBoundingClientRect();
-        const rowRect = hoverRoot.getBoundingClientRect();
-        const maxTop = view.innerHeight - tooltip.offsetHeight;
-        const top = Math.clamp(rowRect.top + (rowRect.height / 2) - (tooltip.offsetHeight / 2), pad, Math.max(pad, maxTop - pad));
-        tooltip.style.top = `${top}px`;
-        tooltip.style.bottom = "";
-        if (direction === "RIGHT") {
-            tooltip.style.right = "";
-            tooltip.style.left = `${panelRect.right + pad}px`;
-        } else {
-            tooltip.style.left = "";
-            tooltip.style.right = `${view.innerWidth - panelRect.left + pad}px`;
-        }
     }
 
     static #keep(hoverRoot) {

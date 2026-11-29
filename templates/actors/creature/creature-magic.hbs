@@ -8,7 +8,7 @@
                     <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.ahnengabe"></button>
                 </div>
                 <div class="col four center">{{localize "dsk.probe"}}</div>
-                <div class="col skill-fw center" data-tooltip="dsk.FW">{{localize "dsk.CHARAbbrev.FW"}}</div>
+                <div class="col ten center" data-tooltip="dsk.FW">{{localize "dsk.CHARAbbrev.FW"}}</div>
                 <div class="col ten center" data-tooltip="dsk.PW">{{localize "dsk.CHARAbbrev.PW"}}</div>
                 <div class="col ten center" data-tooltip="dsk.AeP">{{localize "dsk.CHARAbbrev.AeP"}}</div>
                 <div class="col ten center">{{localize "dsk.range"}}</div>
@@ -29,7 +29,7 @@
                         <span class="d20 diet-{{item.system.characteristic2}}">{{attrLoc item.system.characteristic2 "abbr"}}</span>
                     </a>
                 </div>
-                <div class="col skill-fw center">
+                <div class="col ten center">
                     <div class="dsk-stepper">
                         {{#if item.canAdvance}}<a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>{{/if}}
                         <input class="skill-advances" type="text" data-dtype="Number" value="{{item.system.level}}" />

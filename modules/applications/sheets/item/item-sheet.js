@@ -177,7 +177,7 @@ export default class ItemSheetDSK extends AppV2Mixin(foundry.applications.api.Ha
     static async advanceWrapper(event, target) {
         if (this.wrapperLocked) return;
 
-        const funct = target.dataset.action;
+        const funct = target.dataset.fct || `_${target.dataset.action}`;
 
         this.wrapperLocked = true;
         const icon = target.tagName == 'i' ? $(target) : $(target).find('i');
@@ -540,7 +540,7 @@ class ItemSheetMeleeweapon extends ItemSheetObfuscation(EffectsEquipmentSheet){
             switch (localizedCT) {
                 case "Two-Handed Impact Weapons":
                 case "Two-Handed Swords":
-                    const reg = new RegExp(_loc('dsk.wrongGrip.wrongGripBastardRegex'))
+                    const reg = new RegExp(_loc('dsk.DSKREGEX.bastardWeapon'))
                     if (reg.test(this.item.name))
                         wrongGripHint = "wrongGrip.yieldOneBastard"
                     else
@@ -796,6 +796,7 @@ class ItemSheetAdvantage extends ItemSheetDSK{
     async _prepareContext(options){
         const data = await super._prepareContext(options)
         data.enrichedRule = await TextEditor.enrichHTML(getProperty(this.item.system, "rule"), { secrets: this.item.isOwner })
+        data.canAdvance = !!this.item.actor?.system?.canAdvance && this._advancable()
         mergeObject(data, this.onUseSheetContext())
         return data
     }
@@ -845,6 +846,7 @@ class ItemSheetSpecialability extends ItemSheetDSK{
             categories: DSK.specialAbilityCategories,
             subCategories: DSK.combatSkillSubCategories,
             enrichedRule: await TextEditor.enrichHTML(getProperty(this.item.system, "rule"), { secrets: this.item.isOwner }),
+            canAdvance: !!this.item.actor?.system?.canAdvance && this._advancable(),
             canOnUseEffect: game.user.isGM || await game.settings.get("dsk", "playerCanEditSpellMacro"),
             ...this.onUseSheetContext()
         })

@@ -11,7 +11,7 @@ export default class WornTemplate extends DSKDataModel {
       worn: new SchemaField({
         value: new BooleanField({ initial: false, label: 'dsk.worn' }),
         wearable: new BooleanField({ initial: true, label: 'dsk.wearable' }),
-        wrongGrip: new BooleanField({ initial: false, label: 'dsk.wrongGrip' }),
+        wrongGrip: new BooleanField({ initial: false, label: 'dsk.wrongHand' }),
       }),
     };
   }

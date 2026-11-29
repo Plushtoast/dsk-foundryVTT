@@ -37,16 +37,17 @@ export default class DialogActorConfig extends foundry.applications.api.DialogV2
     }
 
     async updateWrapper(fnct, ev) {
-        return ui.notifications.warn("There is nothing to migrate yet.")
-
         if (this.lock) return
 
         const upd = async() => {
             this.lock = true
             $(ev.currentTarget).prepend('<i class="fas fa-spinner fa-spin"></i>')
-            await Migrakel[fnct](this.actor)
-            $(ev.currentTarget).find("i").remove()
-            this.lock = false
+            try {
+                await Migrakel[fnct](this.actor)
+            } finally {
+                $(ev.currentTarget).find("i").remove()
+                this.lock = false
+            }
         }
         upd()
     }

@@ -80,7 +80,7 @@ export default class OpposedDSK{
             const title = [
                 damage.armorMod != 0 ? `${damage.armorMod + " " + _loc('dsk.Modifier')}` : "",
                 damage.armorMultiplier != 1 ? "*" + damage.armorMultiplier + " " + _loc('dsk.Modifier') : "",
-                damage.spellArmor != 0 ? `${damage.spellArmor} ${_loc('dsk.spellArmor')}` : ""
+                damage.spellArmor != 0 ? `${damage.spellArmor} ${_loc('dsk.protection')}` : ""
             ].join("")
             const description = `<b>${_loc("dsk.damage")}</b>: ${damage.damage}<i class="lighticon fa attackWeaponless" data-tooltip="Roll"></i> - <span data-tooltip="${title}">${damage.armor}</span><i class="lighticon fa fa-shield-alt" data-tooltip="protection"></i> = ${damage.sum}`
             let opposedResult = { 

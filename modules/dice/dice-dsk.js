@@ -440,11 +440,6 @@ export default class DiceDSK{
                 }
             }, damageBonusDescription)
 
-            if (testData.situationalModifiers.find((x) => x.name.indexOf(_loc("dsk.CONDITION.bloodrush")) > -1)) {
-                damage += 2
-                damageBonusDescription.push(_loc("dsk.CONDITION.bloodrush") + " " + 2)
-            }
-
             if (weapon.extraDamage) {
                 damage = Number(weapon.extraDamage) + Number(damage)
                 damageBonusDescription.push(_loc("dsk.damageThreshold") + " " + weapon.extraDamage)
@@ -994,9 +989,9 @@ export default class DiceDSK{
         if (actorData?.system?.isMage && testData.regenerateAeP) attrs.push("AeP")
         let index = 0
 
-        const isSick = (actorData?.effects || []).some((x) => x.statuses?.has("sick"))
-        if (isSick) {
-            this._appendSituationalModifiers(testData, _loc("dsk.CONDITION.sick"), "*0")
+        const isPoisoned = (actorData?.effects || []).some((x) => x.statuses?.has("poisoned"))
+        if (isPoisoned) {
+            this._appendSituationalModifiers(testData, _loc("dsk.CONDITION.poisoned"), "*0")
             for (let k of attrs) {
                 chars.push({ char: k, res: 0, die: "d6" })
                 result[k] = 0

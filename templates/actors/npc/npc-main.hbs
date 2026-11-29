@@ -81,7 +81,7 @@
                 <div class="col eight very-small center" data-tooltip="dsk.Modifiers">
                     {{localize "dsk.ABBR.modifiers"}}
                 </div>
-                <div class="col advance-col very-small center" data-tooltip="dsk.Advances">
+                <div class="col eight very-small center" data-tooltip="dsk.Advances">
                     {{localize "dsk.ABBR.advances"}}
                 </div>
                 <div class="col eight very-small center" data-tooltip="dsk.ABBR.max">
@@ -98,7 +98,7 @@
                 <div class="col eight center">
                     {{formInput systemFields.stats.fields.LeP.fields.modifier value=actor.system.stats.LeP.modifier}}
                 </div>
-                <div class="col advance-col center">
+                <div class="col eight center">
                     <div class="dsk-stepper dsk-stepper-field">
                         {{#if prepare.canAdvance}}<a data-attr="LeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.LeP.refund}}" class="fas fa-minus"></i></a>{{/if}}
                         {{formInput systemFields.stats.fields.LeP.fields.advances value=actor.system.stats.LeP.advances}}
@@ -139,7 +139,7 @@
                 <div class="col eight center">
                     {{formInput systemFields.stats.fields.AeP.fields.modifier value=actor.system.stats.AeP.modifier}}
                 </div>
-                <div class="col advance-col center">
+                <div class="col eight center">
                     <div class="dsk-stepper dsk-stepper-field">
                         {{#if prepare.canAdvance}}<a data-attr="AeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.AeP.refund}}" class="fas fa-minus"></i></a>{{/if}}
                         {{formInput systemFields.stats.fields.AeP.fields.advances value=actor.system.stats.AeP.advances}}

@@ -690,16 +690,11 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       const pending = packs.filter(p => !index.seenPacks.has(p.collection));
       const percentage = 0.9 / Math.max(packs.length, 1);
       let completedCount = packs.length - pending.length;
-      const getDocumentsFunction = documentName === "JournalEntry"
-        ? p => p.getDocuments()
-        : documentName === "Actor"
-          ? p => p.getIndex({ fields: ["name", "img", "type"] })
-          : p => p.getDocuments({ type__in: Object.keys(game.system.documentTypes.Item).filter(x => x != 'information') });
 
       for (const p of pending) {
         if (signal.aborted || this.indexLoader?.paused) return;
         try {
-          const documents = await getDocumentsFunction(p);
+          const documents = await this._documentsForPack(p, documentName, signal);
           if (signal.aborted || this.indexLoader?.paused) return;
           await this._indexDocumentList(documents, documentName, index, signal);
           if (signal.aborted || this.indexLoader?.paused) return;
@@ -728,12 +723,26 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     }
   }
 
+  async _documentsForPack(pack, documentName, signal) {
+    if (signal?.aborted) return [];
+    if (documentName === "Actor") {
+      const fields = SearchDocument.indexFieldsFor("Actor", { fullTextSearch: this.fullTextSearch });
+      await pack.getIndex({ fields });
+      if (signal?.aborted) return [];
+      return SearchDocument.fromPackIndex(pack);
+    }
+    if (documentName === "JournalEntry") return pack.getDocuments();
+    const types = Object.keys(game.system.documentTypes.Item).filter(x => x != "information");
+    return pack.getDocuments({ type__in: types });
+  }
+
   async _indexDocumentList(documents, documentName, index, signal) {
-    if (!documents?.length || !index?.workerReady) return;
+    const list = SearchDocument.asList(documents);
+    if (!list.length || !index?.workerReady) return;
 
     const batch = [];
     const batchSize = 200;
-    for (const item of documents) {
+    for (const item of list) {
       if (signal?.aborted || this.indexLoader?.paused) return;
       const so = SearchDocument.toSearchableObject(item, item.documentName || documentName);
       index.store[so.uuid] = so;

@@ -133,7 +133,7 @@ export default class DSKpellDialog extends DialogShared {
             if (newReach == "self") {
                 element.checked = false;
             } else if (newReach == "touch") {
-                reach.text("4 " + _loc("dsk.step"));
+                reach.text("4 " + _loc("dsk.gridUnits"));
                 mod += Number(element.value);
             } else {
                 let val = baseReach.split(" ");
@@ -142,7 +142,7 @@ export default class DSKpellDialog extends DialogShared {
                     if(event) event.currentTarget.checked = false;
                     ui.notifications.error("dsk.DSKError.RangeCannotBeParsed", { localize: true });
                 } else {
-                    reach.text(newReach * 2 + " " + _loc("dsk.step"));
+                    reach.text(newReach * 2 + " " + _loc("dsk.gridUnits"));
                     mod += Number(element.value);
                 }
             }

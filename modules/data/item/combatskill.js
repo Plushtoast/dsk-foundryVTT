@@ -26,7 +26,7 @@ export default class CombatskillData extends ItemDataModel.mixin(
       subcategory: new NumberField({ 
         initial: 0,
         choices: DSK.combatSkillSubCategories,
-        label: 'dsk.subcategory'
+        label: 'dsk.COMBATSKILLCATEGORY.subcategory'
       }),
     });
   }

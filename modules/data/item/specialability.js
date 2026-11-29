@@ -26,7 +26,7 @@ export default class SpecialabilityData extends ItemDataModel.mixin(
         choices: DSK.specialAbilityCategories,
         label: 'dsk.category'
       }),
-      subcategory: new NumberField({ initial: 0, label: 'dsk.subcategory' }),
+      subcategory: new NumberField({ initial: 0, label: 'dsk.COMBATSKILLCATEGORY.subcategory' }),
       combatskills: new StringField({ initial: '', label: 'dsk.combatskills' }),
       effect: new StringField({ initial: '', label: 'dsk.effect' }),
     });

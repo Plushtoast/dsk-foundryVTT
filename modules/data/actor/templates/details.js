@@ -14,7 +14,7 @@ export default class DetailsTemplate extends DSKDataModel {
         size: new StringField({
           initial: 'average',
           choices: DSK.sizeCategories,
-          label: 'dsk.size',
+          label: 'dsk.sizeCategory',
         }),
         profession: new StringField({ initial: '', label: 'TYPES.Item.profession' }),
         culture: new StringField({ initial: '', label: 'TYPES.Item.culture' }),

@@ -1,56 +1,80 @@
-const { mergeObject } = foundry.utils
+const { deepClone, mergeObject } = foundry.utils
 
 export default class Migrakel {
     static async showDialog(content) {
-        let [result] = await new Promise((resolve, reject) => {
-            foundry.applications.api.DialogV2.wait({
+        try {
+            return await foundry.applications.api.DialogV2.wait({
                 window: { title: "dsk.Migrakel.Migration" },
-                content,
+                content: `<p>${content}</p>`,
                 buttons: [
                     {
                         action: "yes",
                         icon: "fa fa-check",
                         label: "dsk.yes",
                         default: true,
-                        callback: () => {
-                            resolve([true]);
-                        },
+                        callback: () => true,
                     },
                     {
                         action: "cancel",
                         icon: "fas fa-times",
                         label: "dsk.cancel",
-                        callback: () => {
-                            resolve([false]);
-                        },
+                        callback: () => false,
                     },
                 ],
-                close: () => {
-                    resolve([false]);
-                },
-            });
-        });
-        return result;
+            })
+        } catch (e) {
+            return false
+        }
     }
 
-    static async refreshStatusEffects(actor) {
-        let removeEffects = [];
-        for (let i of actor.effects) {
-            if (i.origin) {
-                let sourceItem 
-                try{
-                    sourceItem = await fromUuid(i.origin);
-                }
-                catch(ev){}
-                
-                //todo there should be a better detection for this
-                if (!sourceItem) {
-                    removeEffects.push(i.id);
-                }
-                
-            }
+    static async refreshStatusEffects(actor, itemIds = []) {
+        const origins = new Set()
+        for (const id of itemIds) {
+            const item = actor.items.get(id)
+            if (item?.uuid) origins.add(item.uuid)
         }
-        await actor.deleteEmbeddedDocuments("ActiveEffect", removeEffects);
+        const removeEffects = []
+        for (const effect of actor.effects) {
+            if (!effect.origin) continue
+            if (origins.has(effect.origin)) {
+                removeEffects.push(effect.id)
+                continue
+            }
+            let sourceItem
+            try {
+                sourceItem = await fromUuid(effect.origin)
+            } catch (ev) {}
+            if (!sourceItem) removeEffects.push(effect.id)
+        }
+        if (removeEffects.length) await actor.deleteEmbeddedDocuments("ActiveEffect", removeEffects)
+    }
+
+    static effectPatch(find) {
+        const system = {}
+        const effect = find.system?.effect
+        if (typeof effect === "string") system.effect = effect
+        else if (effect && typeof effect === "object") system.effect = deepClone(effect)
+        if (["ahnengabe", "spell", "liturgy", "ritual", "ceremony", "spellextension"].includes(find.type)) {
+            system.effectFormula = find.system.effectFormula ?? ""
+        }
+        if (find.type === "consumable") {
+            system.effect0 = find.system.effect0 ?? ""
+            system.effect1 = find.system.effect1 ?? ""
+            system.effect2 = find.system.effect2 ?? ""
+        }
+        const patch = { effects: find.effects?.toObject?.() ?? [] }
+        if (Object.keys(system).length) patch.system = system
+        this.updateMacro(patch, find)
+        return patch
+    }
+
+    static applyPatch(item, patch) {
+        const newData = mergeObject(item.toObject(), patch)
+        if (patch.effects) newData.effects = deepClone(patch.effects)
+        if (patch.system && Object.prototype.hasOwnProperty.call(patch.system, "onUseActions")) {
+            newData.system.onUseActions = deepClone(patch.system.onUseActions)
+        }
+        return newData
     }
 
     static async updateVals(actor, condition, updater) {
@@ -58,7 +82,6 @@ export default class Migrakel {
         let itemsToDelete = [];
         let itemsToCreate = [];
         let containersIDs = new Map();
-        await this.refreshStatusEffects(actor);
         if (condition({ type: "equipment" })) {
             const bagsToDelete = [];
             const bagsToCreate = [];
@@ -72,18 +95,17 @@ export default class Migrakel {
                     if (!find) continue;
 
                     console.log(`MIGRATION - Updated ${item.name}`);
-                    const newData = mergeObject(item.toObject(), updater(find));
-                    bagsToCreate.push(newData);
+                    bagsToCreate.push(this.applyPatch(item, updater(find)));
                     bagsToDelete.push(item.id);
                 }
             }
 
-            const result = await actor.createEmbeddedDocuments("Item", bagsToCreate);
+            await this.refreshStatusEffects(actor, bagsToDelete);
+            const result = bagsToCreate.length ? await actor.createEmbeddedDocuments("Item", bagsToCreate) : [];
             for (let k = 0; k < result.length; k++) {
                 containersIDs.set(bagsToDelete[k], result[k].id);
             }
-
-            await actor.deleteEmbeddedDocuments("Item", bagsToDelete);
+            if (bagsToDelete.length) await actor.deleteEmbeddedDocuments("Item", bagsToDelete);
         }
 
         for (let item of actor.items.filter(
@@ -97,7 +119,7 @@ export default class Migrakel {
                 if (!find) continue;
 
                 console.log(`MIGRATION - Updated ${item.name}`);
-                const newData = mergeObject(item.toObject(), updater(find));
+                const newData = this.applyPatch(item, updater(find));
                 if (newData.system.parent_id && containersIDs.has(newData.system.parent_id))
                     newData.system.parent_id = containersIDs.get(newData.system.parent_id);
 
@@ -105,45 +127,25 @@ export default class Migrakel {
                 itemsToDelete.push(item.id);
             }
         }
-        await actor.createEmbeddedDocuments("Item", itemsToCreate);
-        await actor.deleteEmbeddedDocuments("Item", itemsToDelete);
+        await this.refreshStatusEffects(actor, itemsToDelete);
+        if (itemsToCreate.length) await actor.createEmbeddedDocuments("Item", itemsToCreate);
+        if (itemsToDelete.length) await actor.deleteEmbeddedDocuments("Item", itemsToDelete);
         ui.notifications.info("dsk.Migrakel.migrationDone", { localize: true });
     }
 
     static async updateSpellsAndLiturgies(actor) {
         if (await this.showDialog(_loc("dsk.Migrakel.spells"))) {
             const condition = (x) => {
-                return ["spell", "liturgy", "ritual", "ceremony", "spellextension"].includes(x.type);
+                return ["ahnengabe", "spell", "liturgy", "ritual", "ceremony", "spellextension"].includes(x.type);
             };
-            const updator = (find) => {
-                const upd = {
-                    effects: find.effects.toObject()
-                }
-                    
-                return upd
-            };
+            const updator = (find) => this.effectPatch(find);
             await this.updateVals(actor, condition, updator);
         }
     }
 
     static async updateSpecialAbilities(actor) {
         if (await this.showDialog(_loc("dsk.Migrakel.abilities"))) {
-            const updator = (find) => {
-                let update = {
-                    system: { effect: { value: find.system.effect } },
-                    effects: find.effects.toObject(),
-                };
-                if (find.type == "specialability") {
-                    mergeObject(update, {
-                        system: {
-                            category: { sub: find.system.category.sub || 0 },
-                            list: { value: find.system.list.value },
-                        },
-                    });
-                }
-                this.updateMacro(update, find);
-                return update;
-            };
+            const updator = (find) => this.effectPatch(find);
 
             const condition = (x) => {
                 return [
@@ -159,11 +161,7 @@ export default class Migrakel {
 
     static async updateCombatskills(actor) {
         if (await this.showDialog(_loc("dsk.Migrakel.cskills"))) {
-            const updator = (find) => {
-                return {
-                    effects: find.effects.toObject(),
-                };
-            };
+            const updator = (find) => this.effectPatch(find);
             const condition = (x) => {
                 return ["combatskill"].includes(x.type);
             };
@@ -177,16 +175,18 @@ export default class Migrakel {
                 return ["skill"].includes(x.type);
             };
             const updator = (find) => {
-                return {
-                    img: find.img,
-                };
+                return mergeObject(this.effectPatch(find), { img: find.img });
             };
             await this.updateVals(actor, condition, updator);
         }
     }
 
     static updateMacro(update, find) {
-        const onUseEffect = find.getFlag("dsk", "onUseEffect");
+        if (["specialability", "advantage", "disadvantage"].includes(find.type)) {
+            update.system ??= {}
+            update.system.onUseActions = deepClone(find.system.onUseActions || {})
+        }
+        const onUseEffect = find.getFlag?.("dsk", "onUseEffect")
         if (onUseEffect) {
             mergeObject(update, {
                 flags: { dsk: { onUseEffect } },
@@ -207,15 +207,7 @@ export default class Migrakel {
                     "ammunition",
                 ].includes(x.type);
             };
-            let updator = (find) => {
-                let update = {
-                    img: find.img,
-                    effects: find.effects.toObject(),
-                };
-          
-                this.updateMacro(update, find);
-                return update;
-            };
+            let updator = (find) => mergeObject(this.effectPatch(find), { img: find.img });
             await this.updateVals(actor, condition, updator);
         }
     }

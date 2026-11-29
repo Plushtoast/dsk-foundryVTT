@@ -29,6 +29,39 @@ export default class SearchDocument {
     }
   }
 
+  /** Extra compendium index fields. Actors stay on the pack index and are not loaded as documents. */
+  static indexFieldsFor(documentName, { fullTextSearch } = {}) {
+    if (documentName !== "Actor") return [];
+    const fields = [
+      "system.details.species",
+      "system.details.profession",
+      "system.details.culture",
+      "system.details.size",
+    ];
+    if (fullTextSearch) fields.unshift("system.description.value");
+    return fields;
+  }
+
+  static fromPackIndex(pack) {
+    const sources = [];
+    for (const entry of pack?.index ?? []) {
+      sources.push({
+        ...entry,
+        uuid: entry.uuid || pack.getUuid?.(entry._id),
+        pack: pack.collection,
+        documentName: pack.documentName,
+      });
+    }
+    return sources;
+  }
+
+  static asList(documents) {
+    if (!documents) return [];
+    if (Array.isArray(documents)) return documents;
+    if (typeof documents.values === "function") return Array.from(documents.values());
+    return Array.from(documents);
+  }
+
   static packOf(item) {
     if (item?.pack) return item.pack;
     if (typeof item?.uuid === 'string' && item.uuid.startsWith('Compendium.')) {

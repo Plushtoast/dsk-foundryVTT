@@ -227,6 +227,40 @@
             "ItemRequiresAdoptionDescription": "Das Hinzufügen benötigt zuerst eine Anpassung. Wähle den passenden Eintrag.",
             "firstTimeWarning": "Bitte wähle die passende Sprache. Kompendien verschiedener Sprachen sind nicht miteinander kompatibel und bestehende Charaktere können nicht in die andere Sprache migriert werden. Stelle sicher, dass alle User die gleiche Sprache verwenden, um Problemen vorzubeugen."
         },
+        "DIALOGDESCRIPTION": {
+            "narrowSpace": "In Erdhöhlen, Zwischendecken und Wasserleitungen kann die Spielleitung eine beengte Umgebung festlegen. Alle Anwesenden erhalten den Status Eingeengt. Kurze Waffen +2 AW, mittlere +/–0, lange –2 AW. Kleine Schilde +2 VW, große Schilde –2 AW und –2 VW.",
+            "wrongHand": "Ist ein Charakter gezwungen, mit der schwachen Pfote zu kämpfen, sinkt der Angriffswert um 5.",
+            "advantageousPosition": "Eine gute Position, etwa ein Dachfirst oder eine Kiste, gibt +2 auf den AW und +1 auf den VW. Sie im Kampf einzunehmen kostet mindestens 1 Aktion und je nach Lage eine gelungene Körperbeherrschungsprobe.",
+            "vw": "Der Verteidigungswert ist ein Viertel des Angriffswerts der geführten Kampffertigkeit. Er erschwert die Angriffsprobe des Gegners.",
+            "defenseCount": "Wird ein Kämpfer angegriffen, sinkt sein Verteidigungswert für den Rest der Runde um 2, mindestens auf 0.",
+            "attackFromBehind": "Ein Angriff von hinten senkt den Verteidigungswert des Gegners um 4, mindestens auf 0.",
+            "opportunityAttack": "Ein Passierschlag ist ein Nahkampfangriff ohne Handlung, auf den nicht verteidigt werden kann. Die Attacke ist um 8 erschwert, lässt sich nicht mit Kampfsonderfertigkeiten kombinieren, und pro Runde ist nur einer möglich.",
+            "doubleAttack": "Mit 1 Aktion kann mit beiden Waffen zugeschlagen werden, jede mit eigener Probe. Die starke Pfote ist um 3 erschwert, die schwache um 8. Der Vorteil Beidhändig senkt beide nur um 3. Nur Basismanöver sind erlaubt, und ein Patzer beim ersten Angriff verhindert den zweiten.",
+            "opposingWeaponSize": "Nahkampfwaffen haben eine Reichweite kurz, mittel oder lang. In beengter Umgebung erhalten kurze Waffen +2 AW, mittlere keinen Abzug und lange Waffen –2 AW.",
+            "sizeCategory": "Jedes Wesen hat eine Größenkategorie: winzig (–4 AW), klein und mittel (+/–0). Gegen große Gegner zählt der VW nur mit Schild, sonst 0. Gegen riesige Gegner ist der VW 0.",
+            "sizeCategoryRanged": "Die Größe des Ziels verändert den Fernkampf: winzig –8 FK, klein –4 FK, mittel +/–0. Ein Ziel in Deckung kann eine Kategorie kleiner gelten. Ein mittlerer oder großer Schild zwischen Ziel und Schütze senkt die Kategorie um eine Stufe.",
+            "distance": "Nah erleichtert den Fernkampf um 2 und gibt +1 TP, mittel ist +/–0, weit erschwert um 2 und gibt –1 TP. Darüber hinaus, bis zum Anderthalbfachen der Maximalreichweite, sind Schüsse ungezielt.",
+            "aim": "Jede Aktion zum Zielen erleichtert den folgenden Schuss um 2, höchstens um 4. Zielen dauert bis zum Angriff an.",
+            "targetMovement": "Ein stillstehendes Ziel gibt +2 FK. Bewegung bis 4 Schritt ist +/–0, ab 5 Schritt –2 FK. Haken schlagen kostet zusätzlich –4 FK und halbiert die GS.",
+            "shooterMovement": "Hat der Schütze in der letzten Handlung bis 4 Schritt zurückgelegt, ist der Schuss um 2 erschwert. Ab 5 Schritt ist er um 4 erschwert.",
+            "mount": "Steht das Reittier, kann regulär geschossen werden. Läuft es, gilt der Reiter als rennender Schütze und erleidet –4 auf den FK.",
+            "combatTurmoil": "Ein Schuss auf Gegner, die zueinander in Angriffsdistanz stehen, ist um 2 erschwert. Misslingt die Probe, wird niemand getroffen.",
+            "quickChange": "Schlägt das Ziel Haken, ist der Schuss zusätzlich um 4 erschwert und die GS des Ziels halbiert.",
+            "sight": "Sicht jenseits freier Sicht hat vier Stufen: leichte Störung (–2 FK, –1 AW, –1 VW), Silhouette (–4 FK, –2 AW, –1 VW), Schemen (–6 FK, –3 AW, –2 VW), unsichtbar (Fernkampf nur Glückstreffer, –8 AW, VW 0).",
+            "removeGesture": "Kann das Ahnenkind die nötige Geste nicht ausführen, etwa weil es gefesselt ist, ist die Probe um 4 erschwert.",
+            "removeFormula": "Kann das Ahnenkind die Formel nicht sprechen, etwa weil es sich versteckt, ist die Probe um 4 erschwert."
+        },
+        "SECTIONHELP": {
+            "advantage": "Vorteile kosten Abenteuerpunkte und geben einem Charakter besondere Stärken. Bei der Erschaffung dürfen höchstens 60 AP in Vorteile fließen. Im Spiel sind sie in der Regel nicht mehr erwerbbar.",
+            "disadvantage": "Nachteile bringen Abenteuerpunkte ein und geben einem Charakter Schwächen. Bei der Erschaffung höchstens 60 AP. Wegkaufen ist selten und liegt bei der Spielleitung.",
+            "general": "Sonderfertigkeiten ermöglichen oder erleichtern besondere Anwendungen von Fertigkeiten oder ändern abgeleitete Werte. Anders als Vor- und Nachteile sind sie im Spiel erlernbar.",
+            "language": "Mit der Kultur erhält der Charakter seine Muttersprache automatisch und ohne Kosten. Für Katzen aus Havena ist das die Allsprache.",
+            "combat": "Kampfsonderfertigkeiten erweitern den Kampf. Passive wirken ohne eigenes Handeln. Pro Handlung darf höchstens ein Basismanöver und ein Spezialmanöver kombiniert werden.",
+            "combatskill": "Kampffertigkeiten werden anders eingesetzt als andere Fertigkeiten. Mit ihnen werden Angriffe und Verteidigungen ausgeführt.",
+            "ahnengabe": "Ahnengaben sind die übernatürlichen Fähigkeiten der Ahnenkinder. Das Wirken dauert 2 Aktionen, kostet Ahnenenergie und verlangt eine Probe. Misslingt sie, werden keine AeP ausgegeben.",
+            "ahnen": "Diese Sonderfertigkeiten darf nur erwerben, wer den Vorteil Ahnenkind hat. Voraussetzungen und AP-Kosten gelten wie bei anderen Sonderfertigkeiten.",
+            "ahnengeschenk": "Ahnengeschenke sind kleine Tricks, die jedes Ahnenkind erlernen kann. Das Wirken kostet 1 AeP, dauert eine Aktion und braucht keine Probe."
+        },
         "ammunition": {
             "arrow": "Pfeil",
             "bolt": "Bolzen",
@@ -248,7 +282,11 @@
             "abilities": "Aktualisiere Effekte und Effektformeln von allen Sonderfertigkeiten, Vor- und Nachteilen und Eigenschaften (Tier). ALLE MANUELLEN MODIFIKATIONEN WERDEN ÜBERSCHRIEBEN!",
             "abilitiesShort": "Sonderfertigkeiten/Vor-/Nachteile migrieren",
             "gearShort": "Ausrüstung migrieren",
-            "gear": "Aktualisiere Bilder, Effekte und Effektformeln von allen Ausrüstungsgegenständen, Waffen und Rüstungen. ALLE MANUELLEN MODIFIKATIONEN WERDEN ÜBERSCHRIEBEN!"
+            "gear": "Aktualisiere Bilder, Active Effects und Effekttexte von allen Ausrüstungsgegenständen, Waffen, Rüstungen, Giften und Verbrauchsgegenständen. ALLE MANUELLEN MODIFIKATIONEN WERDEN ÜBERSCHRIEBEN!",
+            "cskills": "Aktualisiere Active Effects von allen Kampftalenten. ALLE MANUELLEN MODIFIKATIONEN WERDEN ÜBERSCHRIEBEN!",
+            "cskillsShort": "Kampftalente migrieren",
+            "skills": "Aktualisiere Bilder und Active Effects aller Fertigkeiten. ALLE MANUELLEN MODIFIKATIONEN WERDEN ÜBERSCHRIEBEN!",
+            "skillsShort": "Fertigkeiten migrieren"
         },
         "SPELL": {
             "loading": "Konzentrationsstatus: {status}",
@@ -321,7 +359,8 @@
             "swapMag": "Magazin tauschen",
             "selectTraditionartifact": "Traditionsartefakt auswählen",
             "deobfuscateItem": "Abschnitt entschleieren",
-            "obfuscateItem": "Abschnitt verschleiern"
+            "obfuscateItem": "Abschnitt verschleiern",
+            "EquipItem": "Anlegen"
         },
         "ActorConfig": {
             "autoSize": "Automatische Tokengröße",
@@ -515,6 +554,9 @@
             "twoWeaponCombat": "Beidhändiger Kampf",
             "feint": "Finte",
             "painImmunity": "Immun gegen Schmerzen",
+            "blind": "Blind",
+            "mute": "Stumm",
+            "deaf": "Taub",
             "poisonResistance": "Giftresistenz",
             "perception": "Sinnesschärfe",
             "selfControl": "Selbstbeherrschung",
@@ -548,14 +590,18 @@
             "days": "( )?(in )?tag(e)?",
             "weeks": "( )?(in )?woche(n)?",
             "months": "( )?(in )?monat(e)?",
-            "years": "( )?(in )?jahr(e)?"
+            "years": "( )?(in )?jahr(e)?",
+            "bastardWeapon": "(Anderthalbhänder|Bastardschwert)"
         },
         "DSKREGEXmaintain": {
             "combatRounds": "(Kampfrunde(n)?|KR(s)?)",
             "seconds": "(sekunden(n)?)",
             "minutes": "(minute(n)?|min)",
             "hours": "(stunde(n)?)",
-            "days": "tag(e)?"
+            "days": "tag(e)?",
+            "weeks": "woche(n)?",
+            "months": "monat(e)?",
+            "years": "jahr(e)?"
         },
         "PAYMENT": {
             "pay": "<b>{actor}</b> bezahlt seine/ihre Schulden von {amount}.",
@@ -599,7 +645,8 @@
             "NoAmmo": "Nicht genug Munition.",
             "zeroXP": "Der Charakter hat noch keine Abenteuerpunkte. Möchtest du welche hinzufügen?",
             "NotEnoughAeP": "Nicht genug Ahnenergie",
-            "mapsViaJournalbrowser": "Diese Karte sollte über den Journalbrowser importiert werden, um die korrekte Funktion zu gewährleisten."
+            "mapsViaJournalbrowser": "Diese Karte sollte über den Journalbrowser importiert werden, um die korrekte Funktion zu gewährleisten.",
+            "immuneTo": "{name} ist immun gegen \"{condition}\"."
         },
         "INFORMATIONQUERY": {
             "approve": "Freigeben",
@@ -681,6 +728,30 @@
         "typus": "Typus",
         "vulnerability": "Verwundbarkeit",
         "maxlevel": "Maximale Stufe",
+        "max": "Max",
+        "atmod": "Angriffsmodifikator",
+        "damageMod": "Schadensmodifikator",
+        "armorMod": "Rüstungsmodifikator",
+        "rangeMultiplier": "Reichweitenfaktor",
+        "magMax": "Magazin (max)",
+        "magValue": "Magazin",
+        "currentAmmo": "Eingelegte Munition",
+        "combatskills": "Kampftalente",
+        "gminfo": "SL-Info",
+        "gear": "Ausrüstung",
+        "money": "Geld",
+        "spentAP": "Ausgegebene AP",
+        "totalAP": "Abenteuerpunkte gesamt",
+        "worn": "Angelegt",
+        "tradeLocked": "Handel gesperrt",
+        "AoE": "Fläche",
+        "additionalQLs": "zusätzliche QS",
+        "damageThreshold": "Schadensschwelle",
+        "damageOverThreshold": "Schaden über der Schwelle",
+        "selfDamage": "Selbst zugefügter Schaden: ",
+        "doNothing": "Nichts tun",
+        "specialisation": "Spezialisierung",
+        "variableCost": "Variable Kosten",
         "attacktest": "Angriffsprobe",
         "SPECIALABILITYCATEGORIES": {
             "general": "Allgemein",
@@ -749,7 +820,10 @@
             "improvised": "Improvisierte Waffe",
             "vulnerableTo": "Empfindlich ({name})",
             "resistantTo": "Resistent ({name})",
-            "dropped": "Der Gegenstand fliegt {distance} Schritt davon."
+            "dropped": "Der Gegenstand fliegt {distance} Schritt davon.",
+            "clerical": "Geweiht",
+            "magical": "Magisch",
+            "silverPlated": "versilbert"
         },
         "SPECIALABILITYNAMES": {
             "general": "Allgemeine Sonderfertigkeiten",
@@ -841,7 +915,10 @@
             "emptyDestroyHint": "Löscht den Akteur, wenn das Inventar beim Handel geleert wird",
             "untradable": "Gegenstand nicht handelbar",
             "otherTradeFriend": "Ziehe einen Akteur für den du Ownerrechte hast auf das Charakterblatt um den Handelspartner zu ändern.",
-            "priceMod": "Grundpreis / Modifizierter Preis (Doppelclick für eigenen Preis)"
+            "priceMod": "Grundpreis / Modifizierter Preis (Doppelclick für eigenen Preis)",
+            "playerView": "Spieleransicht",
+            "temporary": "Temporär",
+            "type": "Art"
         },
         "Book": {
             "Wizard": "Journal Browser",
@@ -939,7 +1016,8 @@
         "Total": "Gesamt",
         "ROLL": {
             "Targeting": "gegen",
-            "failed": "ist gescheitert"
+            "failed": "ist gescheitert",
+            "initDie": "Initiativewürfel"
         },
         "SIZE": {
             "tiny": "Winzig",
@@ -957,6 +1035,8 @@
             "getsHurt": "verliert",
             "requestRoll": "{user} fordert einen Wurf in {item}",
             "requestInformation": "Was weiß mein Held über...",
+            "bleeding": "{actor} blutet und verliert 1 Lebenspunkt.",
+            "editRoll": "Wurf bearbeiten",
             "unableReroll": "Würfel {die} wegen Unfähigkeit erneut geworfen ({oldVal}/{newVal}), es zählt {kept}",
             "burning": {
                 "1": "{actor} <a class=\"chatButton chat-condition\" data-id=\"burning\" draggable=\"true\"><img src=\"icons/svg/fire.svg\">brennt</a> ein bisschen und erhält {damage} Schadenspunkt(e).",
@@ -967,13 +1047,20 @@
         "TT": {
             "onlyGM": "Nur für den Spielleiter sichtbar.",
             "dragLink": "Drag & drop actor e.g. for shapeshifting and summoning",
-            "zkModifer": "Die Zähigkeit/Seelenkraft des Ziels muss als Malus eingerechnet werden (Vorzeichen beachten)",
+            "zkModifer": "Bei vielen Gaben wird die Probe durch die Seelenkraft oder die Zähigkeit des Ziels modifiziert, wenn die Gabe den Geist beherrschen oder den Körper verwandeln soll. Vorzeichen beachten.",
             "applyEffectCaster": "Effekt auf Wirkenden übertragen",
             "abilityMacro": "Die zur Ahnengabe gehörende Wirkung ausführen",
             "applyEffectTargets": "Effekt auf Ziele übertragen",
             "assignCharacter": "Charaktere können in der Spielerliste unten links per Rechtsclick zugewiesen werden.",
             "placeTemplate": "Flächeneffekt Template platzieren",
-            "resizer": "Drag zum Verschieben<br/>Mausrad um zu verkleinern/vergrößern<br/>ggf. Rechte Maustaste Ausrichtung"
+            "resizer": "Drag zum Verschieben<br/>Mausrad um zu verkleinern/vergrößern<br/>ggf. Rechte Maustaste Ausrichtung",
+            "attributeLocked": "Dieses Attribut ist durch einen Effekt gesetzt und kann nicht bearbeitet werden.",
+            "strgx10": "<small>Links-<i class=\"fas fa-computer-mouse\"></i> +1<br/>Rechts-<i class=\"fas fa-computer-mouse\"></i> −1<br/>& STRG ×10</small>"
+        },
+        "patchViewer": {
+            "tab": {
+                "store": "Inhalt"
+            }
         },
         "Combatskilldescr": {
             "Wurfwaffen": "<div>\n<p>Zwar leiden Wurfwaffen unter der gleichen geringen Reichweite wie Schusswaffen, aber in manchen Situationen ist es hilfreich, von einer erh&ouml;hten Position aus missliebige Katzen, Ratten oder Hunde mit Speeren oder schlichten Steinen einzudecken, statt sich gleich in den Kampf zu st&uuml;rzen.</p>\n</div>\n<div>\n<p><strong>Anwendungsbeispiele:</strong> Wurfspeere, Steine</p>\n</div>",

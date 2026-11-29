@@ -1,4 +1,5 @@
 import LinkedTemplateDSK from "./linked-template.js"
+import MacroRender from "../../macros/framework/render.js"
 
 export default class GlyphZoneDSK {
     static maxArea = 12
@@ -17,7 +18,7 @@ export default class GlyphZoneDSK {
         if (!token || !canvas.scene) return null
         const choice = await foundry.applications.api.DialogV2.input({
             window: { title: title || "Fläche" },
-            content: await foundry.applications.handlebars.renderTemplate("systems/dsk/templates/macros/gaben/glyphen-flaeche.hbs", {}),
+            content: await MacroRender.render("gaben/glyphen-flaeche.hbs", {}),
             ok: { label: "dsk.ok" }
         })
         if (!choice) return null
