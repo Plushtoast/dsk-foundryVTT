@@ -7,7 +7,6 @@ const keys = {
     name: "Blick in die Zwischenwelt",
     ende: "blickZwischenwelt",
     endeText: "Der Blick in die Zwischenwelt endet.",
-    own: "isBlickInDieZwischenwelt",
     rolle: "Sehend",
     failure: "Blick in die Zwischenwelt wurde nicht angelegt.",
     ahne: {

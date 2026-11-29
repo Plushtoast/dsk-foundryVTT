@@ -11,7 +11,6 @@ const { notifications } = ui
 const keys = {
     id: "aphasmas-schleier",
     name: "Aphasmas Schleier",
-    own: "isAphasmasSchleier",
     dialog: "gaben/schleier-wahl.hbs",
     gear: ["equipment", "armor"],
     skills: ["Umschmeicheln", "Körperbeherrschung"]
@@ -25,6 +24,7 @@ const errors = {
 
 export const id = keys.id
 export const name = keys.name
+export const veil = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
@@ -43,9 +43,8 @@ export async function run(args) {
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     const parsed = DauerDSK.fromItem(args.item, quality)
     if (quality <= 0) return null
-    const scope = EffektDSK.flag.scope
     for (const gear of caster.items) {
-        const stale = [...gear.effects].filter(effect => effect.getFlag(scope, keys.own) === true)
+        const stale = [...gear.effects].filter(effect => effect.name === keys.name)
         if (stale.length) await gear.deleteEmbeddedDocuments("ActiveEffect", stale.map(effect => effect.id))
     }
     notifications.warn(errors.dance)
@@ -61,13 +60,7 @@ export async function run(args) {
         origin: args.item?.uuid,
         changes: EffektDSK.buildChanges(keys.skills, "system.skillModifiers.FW", QsDSK.half(quality), quality),
         duration: parsed.duration,
-        flags: EffektDSK.pack({
-            own: keys.own,
-            ahne,
-            caster: caster.uuid,
-            qs: quality,
-            description: beschreibung
-        })
+        flags: EffektDSK.pack({ caster: caster.uuid })
     })
     if (!effect) return notifications.error(errors.notCreated)
     return GabenUiDSK.create({

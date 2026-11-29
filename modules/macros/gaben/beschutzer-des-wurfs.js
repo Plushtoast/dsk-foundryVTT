@@ -8,7 +8,6 @@ const { notifications } = ui
 const keys = {
     id: "beschutzer-des-wurfs",
     name: "Beschützer des Wurfs",
-    own: "isBeschutzerDesWurfs",
     rolle: "Herausgefordert"
 }
 

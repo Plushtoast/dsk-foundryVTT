@@ -10,7 +10,6 @@ const { notifications } = ui
 const keys = {
     id: "geisterfreund",
     name: "Geisterfreund",
-    own: "isGeisterfreund",
     rolle: "Geneigt",
     dialog: "gaben/geisterfreund-stufe.hbs"
 }

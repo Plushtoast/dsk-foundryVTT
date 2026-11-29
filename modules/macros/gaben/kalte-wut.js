@@ -4,7 +4,6 @@ const keys = {
     id: "kalte-wut",
     name: "Kalte Wut",
     ahne: "Rondra",
-    own: "isKalteWut",
     status: "bloodrush",
     rolle: "Betroffener",
     failure: "Kalte Wut konnte nicht angewendet werden."

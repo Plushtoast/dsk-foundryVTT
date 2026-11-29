@@ -5,6 +5,14 @@ export default class ReichweiteDSK {
         step: "schritt"
     }
 
+    static compass(from, to) {
+        const dx = Number(to?.x) - Number(from?.x)
+        const dy = Number(to?.y) - Number(from?.y)
+        if (!Number.isFinite(dx) || !Number.isFinite(dy) || (!dx && !dy)) return "hier"
+        const index = Math.round(Math.atan2(dx, -dy) / (Math.PI / 4))
+        return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][((index % 8) + 8) % 8]
+    }
+
     static meters(text, qs) {
         const clean = String(text || "").toLowerCase()
         if (!clean.includes("meter")) return null

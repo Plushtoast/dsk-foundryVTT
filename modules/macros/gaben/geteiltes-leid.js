@@ -9,7 +9,6 @@ const { notifications } = ui
 const keys = {
     id: "geteiltes-leid",
     name: "Geteiltes Leid",
-    own: SharedPainDSK.own,
     rolle: "Verbunden"
 }
 

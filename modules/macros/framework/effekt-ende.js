@@ -66,10 +66,9 @@ export default class EffektEndeDSK {
             const activeGm = game.users.find(user => user.isGM && user.active)
             const maySend = activeGm ? game.user.isGM && game.user.id === activeGm.id : game.user.isGM
             if (!maySend) return
-            const ahne = effect.getFlag(EffektDSK.flag.scope, EffektDSK.flag.ahne)
             this.buffer.push({
                 name: TokenDSK.resolveName(effect.parent),
-                icon: SymbolDSK.of(ahne || data.basisEffektName),
+                icon: effect.img || SymbolDSK.of(data.basisEffektName),
                 basisEffektName: data.basisEffektName,
                 beschreibungFuerEnde: data.beschreibungFuerEnde
             })

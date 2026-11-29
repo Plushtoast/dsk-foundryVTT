@@ -4,7 +4,6 @@ import PeacefulAuraDSK from "../../rules/automation/peaceful-aura.js"
 const keys = {
     id: "friedvolle-aura",
     name: "Friedvolle Aura",
-    own: PeacefulAuraDSK.own,
     rolle: "Geschützt"
 }
 

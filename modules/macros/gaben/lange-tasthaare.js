@@ -7,7 +7,6 @@ const keys = {
     ahne: "Zerzal",
     ende: "zerzalTasthaare",
     endeText: "Die Tasthaare legen sich wieder an.",
-    own: "isLangeTasthaare",
     rolle: "Tastend",
     failure: "Lange Tasthaare wurde nicht angelegt."
 }

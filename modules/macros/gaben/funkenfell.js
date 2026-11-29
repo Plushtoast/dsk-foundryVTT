@@ -4,7 +4,6 @@ import SparkPeltDSK from "../../rules/automation/spark-pelt.js"
 const keys = {
     id: "funkenfell",
     name: "Funkenfell",
-    own: SparkPeltDSK.own,
     rolle: "Aufgeladen"
 }
 

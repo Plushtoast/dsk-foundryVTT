@@ -5,7 +5,6 @@ import ReichweiteDSK from "../framework/reichweite.js"
 const keys = {
     id: "geisterruf",
     name: "Geisterruf",
-    own: "isGeisterruf",
     rolle: "Gerufen"
 }
 

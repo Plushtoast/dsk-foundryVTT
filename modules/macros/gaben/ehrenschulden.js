@@ -8,7 +8,6 @@ const { notifications } = ui
 const keys = {
     id: "ehrenschulden",
     name: "Ehrenschulden",
-    own: "isEhrenschulden",
     rolle: "Wettteilnehmer"
 }
 

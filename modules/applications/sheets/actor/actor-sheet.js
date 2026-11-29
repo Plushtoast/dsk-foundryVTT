@@ -429,7 +429,8 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
                 } else {
                     effect = this.actor.effects.find(x => x.id == id);
                     if (effect) {
-                        text = $(`<div style="padding:5px;"><b><a class="chat-condition chatButton" data-id="${effect.id}"><img src="${effect.img}"/>${_loc(effect.name)}</a></b>: ${_loc(effect.flags.dsk.description)}</div>`);
+                        const body = effect.flags?.dsk?.description || effect.description || ""
+                        text = $(`<div style="padding:5px;"><b><a class="chat-condition chatButton" data-id="${effect.id}"><img src="${effect.img}"/>${_loc(effect.name)}</a></b>: ${_loc(body)}</div>`);
                     }
                 }
                 const elem = $(target).closest('.groupbox').find('.effectDescription');

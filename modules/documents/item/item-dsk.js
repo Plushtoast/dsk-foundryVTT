@@ -1053,7 +1053,7 @@ class ItemAhnengabe extends ItemDSK{
         }
         situationalModifiers.push(...actor.getSkillModifier(source.name, source.type))
         for (const thing of actor.system.skillModifiers.global) {
-            situationalModifiers.push({ name: thing.source, value: thing.value })
+            situationalModifiers.push({ name: thing.source, value: thing.value, selected: true })
         }
 
         this.getSkZkModifier(data, source)
@@ -1200,7 +1200,7 @@ class ItemSkill extends ItemDSK{
         )
 
         for (const thing of actor.system.skillModifiers.global) {
-            situationalModifiers.push({ name: thing.source, value: thing.value })
+            situationalModifiers.push({ name: thing.source, value: thing.value, selected: true })
         }
     }
 

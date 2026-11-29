@@ -1,6 +1,7 @@
 import { AskForNameDialog } from "../applications/apps/dialogs/ask-for-name-dialog.js";
 import DSKActiveEffectConfig from "../applications/sheets/active-effect/active_effect_config.js"
 import AdvantageRulesDSK from "../rules/advantage-rules.js"
+import HypnoticGazeDSK from "../rules/automation/hypnotic-gaze.js"
 import LinkedItemDSK from "../rules/automation/linked-item.js"
 import LinkedTemplateDSK from "../rules/automation/linked-template.js"
 import DSKUtility from "../helpers/utility-dsk.js"
@@ -29,6 +30,12 @@ export function initActorHooks() {
             const result = Hooks.call("deleteActorActiveEffect", actor, effect)
             if (result === false) return false
         }
+    })
+
+    Hooks.on("updateToken", (token, changes) => {
+        if (!DSKUtility.isActiveGM()) return
+        if (!hasProperty(changes, "x") && !hasProperty(changes, "y")) return
+        HypnoticGazeDSK.releaseCaster(token.actor)
     })
 
     Hooks.on("updateActor",(actor, updates) => {

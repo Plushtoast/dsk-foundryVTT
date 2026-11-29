@@ -9,7 +9,6 @@ const { notifications } = ui
 const keys = {
     id: "auf-den-pfoten",
     name: "Auf den Pfoten",
-    own: "isAufDenPfoten",
     rolle: "Landet"
 }
 

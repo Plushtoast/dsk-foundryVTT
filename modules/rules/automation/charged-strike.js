@@ -11,9 +11,7 @@ export default class ChargedStrikeDSK {
     }
 
     static isBlade(effect) {
-        if (!effect) return false
-        if (String(effect.name || "").toLowerCase().includes(this.mark)) return true
-        return Boolean(effect.getFlag?.("dsk", "isMeisterklinge") || effect.flags?.dsk?.isMeisterklinge)
+        return String(effect?.name || "").toLowerCase().includes(this.mark)
     }
 
     static markedWeapon(actor) {
@@ -23,7 +21,7 @@ export default class ChargedStrikeDSK {
         }
         for (const effect of actor?.effects || []) {
             if (!this.isBlade(effect)) continue
-            const stored = this.read(effect)?.weapon || effect.getFlag?.("dsk", "klingenName") || effect.flags?.dsk?.klingenName
+            const stored = this.read(effect)?.weapon
             if (stored) return String(stored)
             const label = String(effect.name || "")
             const tail = label.includes("-") ? label.split("-").slice(1).join("-").trim() : ""

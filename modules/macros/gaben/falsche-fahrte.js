@@ -3,7 +3,6 @@ import GabeDSK from "../framework/gabe.js"
 const keys = {
     id: "falsche-fahrte",
     name: "Falsche Fährte",
-    own: "isFalscheFaehrte",
     rolle: "Spurlos"
 }
 

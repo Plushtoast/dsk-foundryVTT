@@ -14,7 +14,13 @@ import SpecialabilityRulesDSK from "../rules/specialability-rules.js"
 import TraitRulesDSK from "../rules/trait_rules.js"
 import MacroRegistry from "../macros/registry.js"
 import ChargedStrikeDSK from "../rules/automation/charged-strike.js"
+import BatFormDSK from "../rules/automation/bat-form.js"
+import BladeDanceDSK from "../rules/automation/blade-dance.js"
+import KeenQuestionDSK from "../rules/automation/keen-question.js"
+import MasterBladeDSK from "../rules/automation/master-blade.js"
 import PeacefulAuraDSK from "../rules/automation/peaceful-aura.js"
+import PreyDSK from "../rules/automation/prey.js"
+import WhiteSpearDSK from "../rules/automation/white-spear.js"
 import SparkPeltDSK from "../rules/automation/spark-pelt.js"
 const { mergeObject, deepClone, getProperty, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
@@ -90,10 +96,25 @@ export default class DiceDSK{
             situationalModifiers.push(...testData.extra.options.moreModifiers)
         }
 
+        const actor = this._getActorFromTestData(testData)
+        if (BatFormDSK.blocks(actor, testData.source)) {
+            ui.notifications.warn(BatFormDSK.errors.blocked)
+            return null
+        }
+        if (BladeDanceDSK.blocks(actor)) {
+            ui.notifications.warn(BladeDanceDSK.errors.dancing)
+            return null
+        }
+
         if (testData.mode === "attack") {
-            const gate = await PeacefulAuraDSK.gate(this._getActorFromTestData(testData))
+            const gate = await PeacefulAuraDSK.gate(actor)
             if (gate?.abort) return null
             if (gate?.modifier) situationalModifiers.push(gate.modifier)
+            const dance = await BladeDanceDSK.gate(actor)
+            if (dance?.abort) return null
+            if (dance?.modifier) situationalModifiers.push(dance.modifier)
+            const prey = PreyDSK.modifier({ attacker: actor, weapon: testData.source, targets: game.user?.targets })
+            if (prey) situationalModifiers.push(prey)
         }
 
         let targets = []
@@ -458,15 +479,37 @@ export default class DiceDSK{
             damageBonusDescription.push(_loc("dsk.doubleDamage"))
         }
 
+        const beforeCreature = damage
         for (const el of dmgMultipliers) {
             damage = damage * el.val
         }
-        const strike = await ChargedStrikeDSK.consume(this._getActorFromTestData(testData), weapon?.name)
+        const attacker = this._getActorFromTestData(testData)
+        const defender = [...(game.user?.targets || [])][0]?.actor
+        const blade = await MasterBladeDSK.apply({
+            damage,
+            beforeCreature,
+            zeroed: dmgMultipliers.some(entry => Number(entry.val) === 0),
+            weapon,
+            attacker,
+            defender
+        })
+        damage = blade.damage
+        if (blade.note) damageBonusDescription.push(blade.note)
+        const spear = await WhiteSpearDSK.apply({
+            damage,
+            beforeCreature,
+            zeroed: dmgMultipliers.some(entry => Number(entry.val) === 0),
+            weapon,
+            attacker,
+            defender
+        })
+        damage = spear.damage
+        if (spear.note) damageBonusDescription.push(spear.note)
+        const strike = await ChargedStrikeDSK.consume(attacker, weapon?.name)
         if (strike) {
             damage += strike.bonus
             damageBonusDescription.push(`${strike.name} +${strike.bonus}`)
         }
-        const attacker = this._getActorFromTestData(testData)
         for (const token of game.user?.targets || []) {
             if (await SparkPeltDSK.discharge(attacker, token.actor)) break
         }
@@ -616,6 +659,9 @@ export default class DiceDSK{
         }
 
         if (qualityStep < automaticResult) qualityStep = automaticResult
+        if (successLevel > 0 && testData.source?.type === "skill" && testData.source.system?.group === KeenQuestionDSK.group) {
+            qualityStep += KeenQuestionDSK.read(this._getActorFromTestData(testData))
+        }
 
         return {
             result: fws,

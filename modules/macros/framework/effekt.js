@@ -12,10 +12,7 @@ export default class EffektDSK {
 
     static flag = {
         scope: "dsk",
-        ahne: "ahne",
         caster: "casterUuid",
-        qs: "qs",
-        description: "description",
         ende: "wirkungsende",
         endeId: "sfName",
         endeName: "basisEffektName",
@@ -24,14 +21,10 @@ export default class EffektDSK {
 
     static modeType = ["custom", "multiply", "add", "downgrade", "upgrade", "override"]
 
-    static pack({ own, ahne, caster, qs, description, ende, extra } = {}) {
+    static pack({ caster, ende, extra } = {}) {
         const flag = this.flag
         const data = { ...extra }
-        if (own) data[own] = true
-        if (ahne !== undefined) data[flag.ahne] = ahne
         if (caster !== undefined) data[flag.caster] = caster
-        if (qs !== undefined) data[flag.qs] = qs
-        if (description !== undefined) data[flag.description] = description
         if (ende) {
             data[flag.ende] = {
                 [flag.endeId]: ende.id,
@@ -40,6 +33,16 @@ export default class EffektDSK {
             }
         }
         return { [flag.scope]: data }
+    }
+
+    static same(effect, name, caster) {
+        if (!effect || effect.name !== name) return false
+        if (caster === undefined) return true
+        return this.casterOf(effect) === caster
+    }
+
+    static casterOf(effect) {
+        return effect?.getFlag?.(this.flag.scope, this.flag.caster) || effect?.flags?.dsk?.[this.flag.caster] || ""
     }
 
     static parseWert(formel, qs) {
@@ -107,13 +110,13 @@ export default class EffektDSK {
             transfer = false
         } = config
 
-        const targetActor = ziel?.documentName === "Actor" ? ziel : ziel?.actor || ziel
-        if (!targetActor?.createEmbeddedDocuments) {
+        const host = ziel?.documentName === "Actor" || ziel?.documentName === "Item" ? ziel : (ziel?.actor || ziel)
+        if (!host?.createEmbeddedDocuments) {
             console.warn(this.errors.noActor, { name })
             return null
         }
-        if (!WesenDSK.checkTarget(targetActor, gabeZiel)) {
-            console.warn(this.errors.rejected, { name, actor: targetActor.name, gabeZiel })
+        if (!WesenDSK.checkTarget(host, gabeZiel)) {
+            console.warn(this.errors.rejected, { name, actor: host.name, gabeZiel })
             return null
         }
 
@@ -136,7 +139,7 @@ export default class EffektDSK {
         if (origin) effectData.origin = origin
 
         try {
-            const created = await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData])
+            const created = await host.createEmbeddedDocuments("ActiveEffect", [effectData])
             return created?.[0] || null
         } catch (error) {
             console.error(this.errors.failed, { name, error })

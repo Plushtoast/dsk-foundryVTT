@@ -9,7 +9,6 @@ const { notifications } = ui
 const keys = {
     id: "blick-in-die-seele",
     name: "Blick in die Seele",
-    own: "isBlickInDieSeele",
     rolle: "Durchschaut",
     dialog: "gaben/seele-frage.hbs"
 }

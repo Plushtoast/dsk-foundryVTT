@@ -22,6 +22,8 @@ test("range words stay on ReichweiteDSK", () => {
     assert.equal(ReichweiteDSK.keep(null, 16), true)
     assert.equal(ReichweiteDSK.meters("QS x 20 Meter", 3), 60)
     assert.equal(ReichweiteDSK.meters("16 Schritt", 3), null)
+    assert.equal(ReichweiteDSK.compass({ x: 0, y: 0 }, { x: 0, y: -10 }), "N")
+    assert.equal(ReichweiteDSK.compass({ x: 0, y: 0 }, { x: 10, y: 0 }), "O")
 })
 
 test("shared pain, spark pelt, peaceful aura, and a glyph area stay within the rules", () => {

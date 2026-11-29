@@ -1,5 +1,4 @@
 export default class PeacefulAuraDSK {
-    static own = "isFriedvolleAura"
     static flag = "peacefulAura"
     static errors = {
         noSkill: "Ohne Willenskraft kann der Angriff gegen die Friedvolle Aura nicht gelingen.",
@@ -28,7 +27,7 @@ export default class PeacefulAuraDSK {
 
     static async breakOffense(actor) {
         if (!actor?.effects) return
-        const ids = [...actor.effects].filter(effect => effect.getFlag("dsk", this.own) === true).map(effect => effect.id)
+        const ids = [...actor.effects].filter(effect => effect.getFlag("dsk", this.flag)).map(effect => effect.id)
         if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids)
     }
 
@@ -36,7 +35,7 @@ export default class PeacefulAuraDSK {
         if (!actor?.setupSkill) return null
         const aura = this.facing([...(globalThis.game?.user?.targets || [])])
         if (!aura) return null
-        const passed = await this.#resist(actor, aura)
+        const passed = await this.resist(actor, aura)
         if (!passed) return { abort: true }
         return {
             modifier: {
@@ -47,11 +46,11 @@ export default class PeacefulAuraDSK {
         }
     }
 
-    static async #resist(actor, aura) {
+    static async resist(actor, aura, errors = this.errors) {
         const { notifications } = ui
         const skill = actor.items?.find(item => item.type === "skill" && item.name === game.i18n.localize("dsk.LocalizedIDs.willpower"))
         if (!skill) {
-            notifications.warn(this.errors.noSkill)
+            notifications.warn(errors.noSkill)
             return false
         }
         const setupData = await actor.setupSkill(skill, {
@@ -66,7 +65,7 @@ export default class PeacefulAuraDSK {
         setupData.testData.opposable = false
         const rolled = await actor.basicTest(setupData)
         const passed = rolled?.result?.successLevel > 0
-        if (!passed) notifications.warn(this.errors.stopped)
+        if (!passed) notifications.warn(errors.stopped)
         return passed
     }
 }

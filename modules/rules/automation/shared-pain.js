@@ -1,5 +1,4 @@
 export default class SharedPainDSK {
-    static own = "isGeteiltesLeid"
     static flag = "sharedPain"
     static source = "source"
     static bearer = "bearer"

@@ -6,7 +6,6 @@ const keys = {
     ahne: "Zerzal",
     ende: "zerzalFleischpuppe",
     endeText: "Die Besetzung endet.",
-    own: "isFleischpuppe",
     rolle: "Besetzter Körper",
     failure: "Fleischpuppe wurde nicht angelegt."
 }

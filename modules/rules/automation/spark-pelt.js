@@ -1,7 +1,6 @@
 import RemoteActorDSK from "./remote-actor.js"
 
 export default class SparkPeltDSK {
-    static own = "isFunkenfell"
     static flag = "sparkPelt"
 
     static stored(actor) {

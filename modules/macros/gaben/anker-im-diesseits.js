@@ -8,7 +8,6 @@ const { notifications } = ui
 const keys = {
     id: "anker-im-diesseits",
     name: "Anker im Diesseits",
-    own: "isAnkerImDiesseits",
     rolle: "Gebunden"
 }
 

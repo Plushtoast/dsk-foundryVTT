@@ -1254,7 +1254,11 @@ export default class ActorDSK extends Actor {
         messageMode: options.messageMode,
         modifier: options.modifier || 0,
         characteristics: [1, 2].map((x) => characteristicId),
-        hasSchips: ItemDSK.hasSchips(this)
+        hasSchips: ItemDSK.hasSchips(this),
+        situationalModifiers: [
+          ...DSKStatusEffects.getRollModifiers(this, { type: "char", name: title, system: {} }),
+          ...(this.system.skillModifiers?.global || []).map(thing => ({ name: thing.source, value: thing.value, selected: true }))
+        ]
       },
       callback: (html, options = {}) => {
         cardOptions.messageMode = html.find('[name="messageMode"]:checked').val();
@@ -1487,6 +1491,12 @@ export default class ActorDSK extends Actor {
         if (partner) await RemoteActorDSK.damage(partner, split.partner)
       }
     }
+    if (total > 0) {
+      const { default: HypnoticGazeDSK } = await import("../../rules/automation/hypnotic-gaze.js")
+      const { default: CaressDSK } = await import("../../rules/automation/caress.js")
+      await HypnoticGazeDSK.releaseTarget(this)
+      await CaressDSK.releaseTarget(this)
+    }
     const newVal = Math.min(this.system.stats.LeP.max, this.system.stats.LeP.value - total);
     await this.update({ "system.stats.LeP.value": newVal });
   }
@@ -1500,6 +1510,8 @@ export default class ActorDSK extends Actor {
       ),
     };
     await this.update(update);
+    const { default: HangoverDSK } = await import("../../rules/automation/hangover.js")
+    await HangoverDSK.wake(this)
   }
 
   async applyMana(amount) {

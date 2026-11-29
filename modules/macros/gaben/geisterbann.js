@@ -7,7 +7,6 @@ const { notifications } = ui
 const keys = {
     id: "geisterbann",
     name: "Geisterbann",
-    own: "isGeisterbann",
     rolle: "Gebannt"
 }
 

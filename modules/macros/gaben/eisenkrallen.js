@@ -7,7 +7,6 @@ const { notifications } = ui
 const keys = {
     id: "eisenkrallen",
     name: "Eisenkrallen",
-    own: "isEisenkrallen",
     rolle: "Bewehrt",
     weapon: "Eisenkrallen",
     damage: "1d6+3",
@@ -23,9 +22,8 @@ export const id = keys.id
 export const name = keys.name
 
 async function clearPrevious(actor) {
-    const scope = "dsk"
     for (const effect of [...actor.effects]) {
-        if (effect.getFlag(scope, keys.own) !== true) continue
+        if (effect.name !== keys.name) continue
         await LinkedItemDSK.release(effect)
         await effect.delete()
     }

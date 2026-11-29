@@ -11,7 +11,6 @@ const keys = {
     ahne: "Aphasma",
     ende: "aphasmaFarbenspiel",
     endeText: "Die veränderte Färbung endet.",
-    own: "isFarbenspiel",
     rolle: "Gefärbt",
     dialog: "gaben/farbenspiel-wahl.hbs",
     farbe: "#c4a574"

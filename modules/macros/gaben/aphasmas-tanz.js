@@ -8,8 +8,7 @@ const { notifications } = ui
 const keys = {
     id: "aphasmas-tanz",
     name: "Aphasmas Tanz",
-    own: "isAphasmasTanz",
-    schleier: "isAphasmasSchleier",
+    schleier: "Aphasmas Schleier",
     rolle: "Zuschauer",
     skills: ["Willenskraft", "Sinnesschärfe"]
 }
@@ -23,7 +22,7 @@ export const id = keys.id
 export const name = keys.name
 
 function wornVeil(actor) {
-    return [...(actor?.items || [])].some(item => item.system?.worn?.value && [...item.effects].some(effect => effect.getFlag("dsk", keys.schleier) === true))
+    return [...(actor?.items || [])].some(item => item.system?.worn?.value && [...item.effects].some(effect => effect.name === keys.schleier))
 }
 
 export function run(args) {
