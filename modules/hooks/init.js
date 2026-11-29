@@ -51,6 +51,7 @@ export function initHooks() {
             "systems/dsk/templates/actors/actor-combat.hbs",
             "systems/dsk/templates/actors/actor-equipment.hbs",
             "systems/dsk/templates/actors/parts/gearSearch.hbs",
+            "systems/dsk/templates/actors/parts/inventory-summary.hbs",
             "systems/dsk/templates/actors/parts/purse.hbs",
             "systems/dsk/templates/actors/parts/characteristics-small.hbs",
             "systems/dsk/templates/actors/parts/status_effects.hbs",

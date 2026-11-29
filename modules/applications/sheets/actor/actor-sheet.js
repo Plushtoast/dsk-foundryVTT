@@ -15,6 +15,7 @@ import { transferBagWithContents } from "../../../helpers/item/item-drop.js";
 import { itemFromDrop } from "../../../helpers/ui/view_helper.js";
 import { AppV2Mixin } from "./mixins/appv2_mixin.js";
 import OnUseEffect from "../../../rules/automation/onUseEffects.js";
+import InventorySheet from "../../../documents/actor/concerns/inventory-sheet.js";
 const { mergeObject, getProperty, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 const { TextEditor, SearchFilter, ContextMenu } = foundry.applications.ux;
@@ -83,6 +84,13 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
         inventory: {
             template: 'systems/dsk/templates/actors/actor-equipment.hbs',
             scrollable: [''],
+            templates: [
+                'systems/dsk/templates/actors/parts/gearSearch.hbs',
+                'systems/dsk/templates/actors/parts/inventory-summary.hbs',
+                'systems/dsk/templates/actors/parts/inventory-toolbar.hbs',
+                'systems/dsk/templates/actors/parts/inventory-item-row.hbs',
+                'systems/dsk/templates/actors/parts/purse.hbs',
+            ],
         },
     }
 
@@ -119,6 +127,12 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
             statusCreate: this._statusCreate,
             statusContextMenu: this.#statusContextMenu,
             itemDropdown: this._itemDropdown,
+            inventorySetCategory: this._inventorySetCategory,
+            inventorySetSort: this._inventorySetSort,
+            inventorySetView: this._inventorySetView,
+            inventoryToggleFilter: this._inventoryToggleFilter,
+            inventoryOpenContainer: this._inventoryOpenContainer,
+            inventoryCloseContainer: this._inventoryCloseContainer,
             itemEdit: this._itemEdit,
             chValue: this._chValue,
             itemContextMenu: this._itemContextMenu,
@@ -640,12 +654,18 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
         const context = await super._prepareContext(options);
         this.wrapperLocked = false;
 
+        const prepare = this.actor.prepareSheet({ details: this.openDetails });
+        if (this.#gearSearch?.query) {
+            this.searchFields = { ...(this.searchFields || {}), gearSearch: this.#gearSearch.query };
+        }
+        const inventoryUi = InventorySheet.prepareForSheet(this, prepare, ActorSheetDSK.inventoryIcons());
         return {
             ...context,
             actor: this.actor,
             system: this.actor.system,
             systemFields: this.document.system.schema?.fields,
-            prepare: this.actor.prepareSheet({ details: this.openDetails }),
+            prepare,
+            inventoryUi,
             sizeCategories: DSK.sizeCategories,
             isGM: game.user.isGM,
             initDies: { "": "-", "1d6": "1d6", "2d6": "2d6", "3d6": "3d6", "4d6": "4d6" },
@@ -1007,7 +1027,69 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
         onUse.executeOnUseEffect()
     }
 
+    static inventoryIcons() {
+        const icon = (type) => ItemDSK.defaultImages(type) || "";
+        const fromModule = game.dsk?.config?.equipmentTypeImages || {};
+        return {
+            all: icon("equipment"),
+            equipment: icon("equipment"),
+            meleeweapon: icon("meleeweapon"),
+            meleeweapons: icon("meleeweapon"),
+            rangeweapon: icon("rangeweapon"),
+            rangeweapons: icon("rangeweapon"),
+            armor: icon("armor"),
+            ammunition: icon("ammunition"),
+            poison: icon("poison"),
+            consumable: icon("consumable"),
+            ...fromModule,
+        };
+    }
+
+    static async _inventorySetCategory(_event, target) {
+        const state = InventorySheet.stage(this, { category: target?.dataset?.category || "all" });
+        await InventorySheet.saveState(state);
+        return this.render({ parts: ["inventory"] });
+    }
+
+    static async _inventorySetSort(_event, target) {
+        const state = InventorySheet.stage(this, { sort: target?.dataset?.sort || "name" });
+        await InventorySheet.saveState(state);
+        return this.render({ parts: ["inventory"] });
+    }
+
+    static async _inventorySetView(_event, target) {
+        const state = InventorySheet.stage(this, { view: target?.dataset?.view || "list" });
+        await InventorySheet.saveState(state);
+        return this.render({ parts: ["inventory"] });
+    }
+
+    static async _inventoryToggleFilter(_event, target) {
+        const filter = target?.dataset?.filter;
+        if (!InventorySheet.CHIPS.includes(filter)) return;
+        const state = InventorySheet.stage(this, { [filter]: !InventorySheet.stage(this)[filter] });
+        await InventorySheet.saveState(state);
+        return this.render({ parts: ["inventory"] });
+    }
+
+    static _inventoryOpenContainer(_event, target) {
+        const id = this._getItemId(target);
+        if (!id) return;
+        this.inventoryContainerId = id;
+        return this.render({ parts: ["inventory"] });
+    }
+
+    static _inventoryCloseContainer() {
+        const current = this.actor.items.get(this.inventoryContainerId);
+        this.inventoryContainerId = current?.system?.parent_id || null;
+        return this.render({ parts: ["inventory"] });
+    }
+
     _filterGear(_event, query, rgx, html) {
+        const root = html?.jquery ? html[0] : html;
+        if (root?.classList?.contains("inventory-browser")) {
+            InventorySheet.filterGearElement(root, query, (name) => rgx.test(SearchFilter.cleanQuery(name)));
+            return;
+        }
         for (const entry of html.querySelectorAll(".item")) {
             if (!query) {
                 entry.hidden = false;

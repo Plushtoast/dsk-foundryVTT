@@ -1,0 +1,19 @@
+<div class="dsk-choice-browser">
+    {{#if filters.length}}
+    <div class="dsk-choice-browser__toolbar">
+        <div class="library-filter-chips filterCategories">
+            {{#each filters as |val|}}
+            <div class="library-filter-chip {{#if val.selected}}active{{/if}}" data-tooltip="{{val.label}}">
+                <input class="filter" type="checkbox" id="filter_{{../categoryId}}_{{val.key}}" data-category="{{../categoryId}}" data-type="{{val.key}}" {{checked val.selected}} />
+                <label for="filter_{{../categoryId}}_{{val.key}}">{{val.label}}</label>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
+    <div class="dsk-choice-browser__results scrollable">
+        <div class="library-results searchResult libcontainer" data-view-mode="{{viewMode}}">
+            <ul class="item-list"></ul>
+        </div>
+    </div>
+</div>

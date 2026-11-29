@@ -8,6 +8,19 @@ export default class ItemLibraryIndexLoader {
     this._initialized = false;
 
     this._buildToken = 0;
+    this._paused = false;
+  }
+
+  get paused() {
+    return this._paused;
+  }
+
+  pause() {
+    this._paused = true;
+  }
+
+  resume() {
+    this._paused = false;
   }
 
   get enabled() {
@@ -99,7 +112,7 @@ export default class ItemLibraryIndexLoader {
   }
 
   async addBatch({ documentName, batch, token }) {
-    if (!batch?.length) return;
+    if (this._paused || !batch?.length) return;
     const ok = await this._ensureFunctionsLoaded();
     if (!ok) return;
 

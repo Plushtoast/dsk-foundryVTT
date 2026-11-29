@@ -1,0 +1,34 @@
+<div class="inventory-toolbar">
+    <div class="split-button inventory-category-tabs" role="group" aria-label="{{localize 'dsk.INVENTORY.all'}}">
+        {{#each inventoryUi.tabs as |tab|}}
+        <button type="button" class="ui-control inventory-category-tab" data-action="inventorySetCategory" data-category="{{tab.key}}" data-tooltip="{{tab.tooltip}}" aria-label="{{localize tab.tooltip}}" aria-pressed="{{#if tab.active}}true{{else}}false{{/if}}">
+            {{#if tab.img}}<span class="inventory-category-tab-icon" style="background-image: url('{{tab.img}}')"></span>{{else}}<i class="fas fa-box"></i>{{/if}}
+        </button>
+        {{/each}}
+    </div>
+    <div class="inventory-toolbar-actions">
+        <div class="split-button" role="group" aria-label="{{localize 'dsk.INVENTORY.viewList'}}">
+            {{#each inventoryUi.views as |view|}}
+            <button type="button" class="ui-control icon fas {{view.icon}}" data-action="inventorySetView" data-view="{{view.id}}" data-tooltip="{{view.tooltip}}" aria-pressed="{{#if view.active}}true{{else}}false{{/if}}"></button>
+            {{/each}}
+        </div>
+        <div class="split-button" role="group" aria-label="{{localize 'dsk.INVENTORY.sortName'}}">
+            {{#each inventoryUi.sorts as |sort|}}
+            <button type="button" class="ui-control icon fas {{sort.icon}}" data-action="inventorySetSort" data-sort="{{sort.id}}" data-tooltip="{{sort.tooltip}}" aria-pressed="{{#if sort.active}}true{{else}}false{{/if}}"></button>
+            {{/each}}
+        </div>
+    </div>
+</div>
+<div class="inventory-filter-chips">
+    {{#each inventoryUi.chips as |chip|}}
+    <button type="button" class="inventory-filter-chip" data-action="inventoryToggleFilter" data-filter="{{chip.id}}" aria-pressed="{{#if chip.active}}true{{else}}false{{/if}}">{{localize chip.label}}</button>
+    {{/each}}
+</div>
+{{#if inventoryUi.container}}
+<div class="inventory-container-bar">
+    <button type="button" class="dskdesignbutton inventory-container-back" data-action="inventoryCloseContainer" data-tooltip="dsk.INVENTORY.closeContainer">
+        <i class="fas fa-arrow-left"></i>
+        <span>{{inventoryUi.container.name}}</span>
+    </button>
+</div>
+{{/if}}

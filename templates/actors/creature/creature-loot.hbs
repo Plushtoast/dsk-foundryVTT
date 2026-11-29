@@ -1,116 +1,37 @@
-<div class="tab scrollable gap0px inventory {{tab.cssClass}}" data-tab="inventory" data-group="{{tab.group}}">
-{{> systems/dsk/templates/actors/parts/gearSearch.hbs}} {{#each prepare.inventory as |section sid|}} {{#if section.show}}
-<div class="groupbox">
-    <div class="row-section table-title">
+<div class="tab scrollable gap0px inventory inventory-browser {{tab.cssClass}}" data-tab="inventory" data-group="{{tab.group}}" data-inventory-view="{{inventoryUi.view}}">
+{{> systems/dsk/templates/actors/parts/inventory-summary.hbs showCarry=prepare.canAdvance}}
+{{#if inventoryUi}}{{> systems/dsk/templates/actors/parts/inventory-toolbar.hbs}}{{/if}}
+{{#each prepare.inventory as |section sid|}} {{#if section.show}}
+<div class="groupbox" data-inventory-section="{{sid}}">
+    <div class="row-section table-title inventory-section-header">
         <div class="col eight"></div>
-        <div class="col">
+        <div class="col inventory-col-name">
+            {{#if section.img}}<span class="inventory-section-icon" style="background-image: url('{{section.img}}')"></span>{{/if}}
             <b>{{localize (concat "dsk.Equipment." @key)}}</b>
         </div>
         {{#if (eq @key 'bags')}}
-        <div class="col five center">
+        <div class="col five center equipment-item-bagweight">
             <i class="fas fa-weight-hanging" data-tooltip="dsk.carrycapacity"></i>
         </div>
         {{/if}}
-        <div class="col eight center">
+        <div class="col eight center equipment-item-status">
             <i class="fa fa-shield-alt" data-tooltip="dsk.equipped"></i>
         </div>
-        <div class="col eight center">
+        <div class="col eight center equipment-item-quantity">
             <span data-tooltip="dsk.quantity">#</span>
         </div>
-
-        <div class="col eight center">
+        <div class="col eight center equipment-item-weight">
             <i class="fa fa-anchor" data-tooltip="dsk.weight"></i>
         </div>
-        <div class="col ten center flexrow">
+        <div class="col ten center flexrow equipment-item-action">
             <button type="button" data-action="itemCreate" class="dskdesignbutton noBorder item-create very-small" data-tooltip="dsk.SHEET.addItem" item-section="{{sid}}" data-type="{{section.dataType}}"><i class="fas fa-plus"></i></button>
         </div>
     </div>
-    <div class="row-section wrap rowtable inventory">
-        {{#each section.items as |item i|}}
-        <div class="col item" data-item-id="{{item._id}}" data-category="{{item.system.category}}">
-            <div class="row-section">
-                <div class="col eight image {{item.enchantClass}}">
-                    <div class="image" style="background-image: url('{{item.img}}')">
-                    </div>
-                </div>
-                <div class="col withContext">
-                    <a data-action="itemEdit" class="item-edit {{#if item.consumable}}consume-item{{/if}}">{{item.name}}</a>
-                </div>
-                {{#if (eq item.system.category 'bags')}}
-                <div class="col five center">
-                    {{item.system.bagweight}}
-                </div>
-                {{/if}}
-                <div class="col eight center" {{#if (eq item.system.category 'bags')}} data-tooltip="dsk.SHEET.weightOnActor" {{/if}}>
-                    {{#if item.toggle}} {{#if item.toggleValue}}
-                    <a data-action="itemToggle" class="item-toggle"><i class="far fa-check-circle"></i></a> {{else}}
-                    <a data-action="itemToggle" class="item-toggle"><i class="far fa-circle"></i></a> {{/if}} {{/if}}
-                </div>
-
-                <div class="col eight center">
-                    <a data-action="quantityClick" class="quantity-click">{{item.system.quantity}}</a>
-                </div>
-                <div class="col eight center">
-                    {{item.system.preparedWeight}}
-                </div>
-                <div class="col ten very-small center flexrow">
-                    {{#if item.OnUseEffect}}
-                    <button type="button" data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="zeroMargin icon autoFlex fas fa-dice-six very-small noBorder dskdesignbutton"></button>
-                    {{/if}}
-                    {{#if item.children}}
-                    <button type="button" data-action="itemDropdown" class="zeroMargin icon fas fa-chevron-down very-small noBorder autoFlex dskdesignbutton" data-tooltip="dsk.SHEET.Dropdown"></button>
-                    {{/if}}
-                    <button type="button" data-action="itemContextMenu" class="zeroMargin icon fas fa-ellipsis-vertical very-small autoFlex noBorder dskdesignbutton" data-tooltip="dsk.SHEET.EditItem"></button>
-                </div>
-            </div>
-            <div class="row-section lineheight expandDetails {{item.detailed}}">
-                <div class="col">
-                    {{#if item.children}} {{> systems/dsk/templates/actors/parts/containerContent.hbs this}} {{/if}}
-                </div>
-            </div>
-
-        </div>
+    <div class="row-section wrap rowtable inventory inventory-section-items">
+        {{#each section.items as |item|}}
+        {{> systems/dsk/templates/actors/parts/inventory-item-row.hbs item=item}}
         {{/each}}
     </div>
 </div>
 {{/if}} {{/each}}
-
-<div class="row-section">
-    {{#if prepare.canAdvance}}
-    <div class="col two">
-        <div class="groupbox" data-tooltip="dsk.UNITS.weight">
-            <div class="row-section">
-                <div class="col header-label">
-                    <b>{{localize "dsk.carrycapacity"}}</b>
-                </div>
-            </div>
-            <div class="row-section table-title">
-                <div class="col three center">
-                    {{localize "dsk.carrycapacity"}}
-                </div>
-                <div class="col three center">
-                    {{localize "dsk.Current"}}
-                </div>
-                <div class="col three center">
-                    {{localize "dsk.CONDITION.encumbered"}}
-                </div>
-            </div>
-            <div class="row-section">
-                <div class="col three center">
-                    {{prepare.carrycapacity}}
-                </div>
-                <div class="col three center">
-                    {{prepare.totalWeight}}
-                </div>
-                <div class="col three center">
-                    {{actor.system.status.encumbered}}
-                </div>
-            </div>
-        </div>
-    </div>
-    {{/if}}
-    <div class="col two">
-        {{> systems/dsk/templates/actors/parts/purse.hbs}}
-    </div>
-</div>
 </div>

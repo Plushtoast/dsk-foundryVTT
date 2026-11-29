@@ -1011,11 +1011,16 @@ export default class ActorDSK extends Actor {
     let guidevalues = duplicate(DSK.characteristics);
     guidevalues["-"] = "-";
 
+    const totalWeight = parseFloat((this.system.totalWeight || 0).toFixed(3));
+    const carrycapacity = this.system.carrycapacity;
+    const encumbrance = this.system.status?.encumbered || 0;
+
     return {
-      totalWeight: parseFloat((this.system.totalWeight || 0).toFixed(3)),
+      totalWeight,
       armorSum: totalArmor,
-      encumbrance: this.system.condition?.encumbered || 0,
-      carrycapacity: this.system.carrycapacity,
+      encumbrance,
+      carrycapacity,
+      encumbranceTooltip: _loc("dsk.encumbranceTooltip", { totalWeight, carrycapacity, encumbrance }),
       wornRangedWeapons: rangeweapons,
       guidevalues,
       wornMeleeWeapons: meleeweapons,

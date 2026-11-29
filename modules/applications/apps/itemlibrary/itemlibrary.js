@@ -3,6 +3,7 @@ import ADVANCEDFILTERS from "./itemlibrary_advanced_filters.js"
 import { DefaultAppv2 } from "../../api/baseapp.js";
 import DSK from "../../../config/config-dsk.js";
 import ItemLibraryIndexLoader from "./indexLoader.js";
+import ItemLibraryListColumns from "./listColumns.js";
 import SearchDocument, { AdvancedSearchDocument } from "./searchDocument.js";
 import DSKSystemConfiguration from "./systemConfiguration.js";
 const { getProperty, debounce, duplicate } = foundry.utils
@@ -13,11 +14,13 @@ export default class DSKItemLibrary extends DefaultAppv2 {
   filterLimit = 10000
   searchDebounceMs = 200
 
+  static VIEW_MODES = ['cards', 'list'];
+
   static DEFAULT_OPTIONS = {
     id: 'DSKItemLibrary',
     classes: ['dsk', 'itemlibrary'],
     position: {
-      width: 800,
+      width: 1100,
       height: 800,
     },
     window: {
@@ -33,12 +36,17 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       toggleWorldIndex: this._toggleWorldIndex,
       fulltextsearch: this._fulltextsearch,
       tabClick: this._tabClick,
+      selectLibraryView: this._selectLibraryView,
+      sortListColumn: this._sortListColumn,
     },
   };
 
   static PARTS = {
     library: {
       template: 'systems/dsk/templates/system/itemlibrary.hbs',
+      templates: [
+        'systems/dsk/templates/system/libraryCategory.hbs',
+      ],
     },
   };
 
@@ -68,6 +76,9 @@ export default class DSKItemLibrary extends DefaultAppv2 {
 
     this.indexLoader = new ItemLibraryIndexLoader();
     this.advancedFiltering = false
+    this.viewMode = 'list'
+    this.listSort = { column: 'name', direction: 'asc' }
+    this.resultCounts = {}
     
     // Initialize indexes synchronously to avoid race conditions with _onRender
     this.indexes = {}
@@ -146,12 +157,13 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       this._modelsInitialized = true
     }
     
-    const data = {}
+    const data = await super._prepareContext(options)
     data.categories = this.translateFilters()
     data.isGM = game.user.isGM
     data.advancedMode = this.advancedFiltering ? "on" : ""
     data.worldIndexed = game.settings.get("dsk", "indexWorldItems") ? "on" : ""
     data.fullTextEnabled = game.settings.get("dsk", "indexDescription") ? "on" : ""
+    data.viewMode = DSKItemLibrary.VIEW_MODES.includes(this.viewMode) ? this.viewMode : 'list'
     if (this.advancedFiltering) {
       data.advancedFilter = await this.buildDetailFilter("tbd", this.subcategory)
     }
@@ -176,6 +188,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     }
     const html = $(this.element)
     html.find('.filter[type="checkbox"]').prop('checked', false);
+    html.find('.library-filter-chip').removeClass('active');
     let templ = await this.buildDetailFilter('none', 'none')
     html.find('.advancedSearch .groupbox').html(templ);
   }
@@ -243,7 +256,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     return asItemData ? documents.map(x => x.toObject()) : documents;
   }
 
-  async executeAdvancedFilter(search, indexWrapper, selectSearches, textSearches, booleanSearches, rangeSearches = [], startIndex = 0, returnAll = false) {
+  async executeAdvancedFilter(search, indexWrapper, selectSearches, textSearches, booleanSearches, rangeSearches = [], startIndex = 0, returnAll = false, sortFn = null) {
     const store = indexWrapper?.store || indexWrapper?.index?.store;
     if (!store) return [];
 
@@ -274,9 +287,10 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       return true;
     };
 
-    const allResults = values
-      .filter(filterFunction)
-      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    const allResults = values.filter(filterFunction);
+    const sorter = sortFn || ((a, b) => (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase()));
+    allResults.sort(sorter);
+    if (indexWrapper) indexWrapper.matchCount = allResults.length;
 
     const paginatedResults = returnAll ? allResults : allResults.slice(
       startIndex,
@@ -334,10 +348,23 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       const indexWrapper = this.detailFilter[subcategory];
       const { sels: selectSearches, inps: textSearches, checkboxes: booleanSearches } = this.collectDetailSearch(dataFilters);
       const startIndex = Number(page) || 0;
+      const sortFn = this.viewMode === 'list'
+        ? (a, b) => this._compareLibraryRows(a, b, documentGroup)
+        : null;
 
-      const result = await this.executeAdvancedFilter(search, indexWrapper, selectSearches, textSearches, booleanSearches, [], startIndex);
+      const all = await this.executeAdvancedFilter(search, indexWrapper, selectSearches, textSearches, booleanSearches, [], 0, true, sortFn);
+      const unique = this.filterDuplications(all);
+      const result = unique.slice(startIndex, startIndex + this.pageSize);
+      if (indexWrapper) {
+        indexWrapper.matchCount = unique.length;
+        indexWrapper.next = startIndex + this.pageSize < unique.length ? startIndex + this.pageSize : undefined;
+      }
+      this.resultCounts[documentGroup] = {
+        shown: Math.min(startIndex + result.length, unique.length),
+        total: unique.length,
+      };
       this.setBGImage(result, documentGroup);
-      return this.filterDuplications(result);
+      return result;
     } else {
       return await this.filterStuff(documentGroup, page);
     }
@@ -363,81 +390,200 @@ export default class DSKItemLibrary extends DefaultAppv2 {
 
   async filterStuff(category, page) {
     const { index, itemType } = this.selectIndex(category);
-    const search = index.search;
-    const fields = this.systemConfiguration.getSearchFields(itemType, undefined, this.fullTextSearch);
+    if (!index) return [];
+    const search = index.search || '';
     const collectTags = this.models[category]?.filter(x => x.selected).map(x => x.key) || [];
     const startIndex = Number(page) || 0;
 
-    const searchParams = { ...fields, limit: (page || 0) + this.pageSize + 1 };
-    if (collectTags.length > 0) {
-      searchParams.tag = collectTags;
+    let matches = await this._collectMatches(category, index, itemType, search, collectTags);
+    matches = this.filterDuplications(matches);
+
+    if (this.viewMode === 'list') {
+      this._ensureSortColumn(category);
+      const column = this._activeSortColumn(category);
+      const direction = this.listSort.direction;
+      matches = matches.map((item) => ({
+        ...item,
+        typeLabel: this.resolveTypeLabel(itemType, item.type),
+        compendiumLabel: this.resolveCompendiumLabel(item.compendium),
+      }));
+      matches.sort((a, b) => ItemLibraryListColumns.compare(a, b, column, direction));
     }
 
-    const searchResults = await this.flattenedResults(
-      index,
-      collectTags.length > 0 && search === "" ? "" : search,
-      searchParams
-    );
+    const pageRows = matches.slice(startIndex, startIndex + this.pageSize);
+    index.next = startIndex + this.pageSize < matches.length ? startIndex + this.pageSize : undefined;
+    this.resultCounts[category] = {
+      shown: Math.min(startIndex + pageRows.length, matches.length),
+      total: matches.length,
+    };
+    this.setBGImage(pageRows, category);
+    return pageRows;
+  }
 
-    const paginatedResults = searchResults.slice(
-      startIndex,
-      Math.min(startIndex + this.pageSize, searchResults.length)
-    );
+  async _collectMatches(category, index, itemType, search, collectTags) {
+    if (!search && collectTags.length === 0) {
+      const allowed = new Set((this.models[category] || []).map((entry) => entry.key));
+      return Object.values(index.store || {}).filter((item) => !allowed.size || allowed.has(item.type));
+    }
 
-    index.next = startIndex + this.pageSize < searchResults.length ?
-      startIndex + this.pageSize :
-      undefined;
-
-    const filteredItems = this.filterDuplications(
-      paginatedResults.map(x => this._getStoredObject(index, x))
-    );
-
-    this.setBGImage(filteredItems, category);
-
-    return filteredItems;
+    const fields = this.systemConfiguration.getSearchFields(itemType, undefined, this.fullTextSearch);
+    const searchParams = { ...fields, limit: this.filterLimit };
+    if (collectTags.length > 0) searchParams.tag = collectTags;
+    const query = collectTags.length > 0 && search === '' ? '' : search;
+    const uuids = await this.flattenedResults(index, query, searchParams);
+    return uuids.map((uuid) => this._getStoredObject(index, uuid)).filter(Boolean);
   }
 
   changeTab(tab, group, options) {
     super.changeTab(tab, group, options)
+    const input = this.element?.querySelector('.filterBy-search')
+    const index = this.findIndex(tab)
+    if (input && index) input.value = index.search ?? ''
+    this._syncViewButtons()
 
+    let build = Promise.resolve()
     switch (tab) {
       case "character":
       case "spell":
       case "equipment":
-        this.buildItemIndex()
+        build = this.buildItemIndex()
         break
       case "zoo":
-        this.buildActorIndex()
+        build = this.buildActorIndex()
         break
       case "journal":
-        this.buildJournalEntryIndex()
+        build = this.buildJournalEntryIndex()
         break
     }
+
+    Promise.resolve(build).then(() => {
+      if (this.rendered && this.element?.querySelector('.tab.active')?.dataset.tab === tab) this.filterItems(tab)
+    })
   }
 
   setBGImage(filterdItems, category) {
     $(this.element).find(`[data-tab="${category}"] .libcontainer`)[`${filterdItems.length ? "remove" : "add"}Class`]("libraryImg")
   }
 
-  async getItemTemplate(filteredItems, itemType) {
-    const template = 'systems/dsk/templates/system/libraryItem.hbs'
-    return await renderTemplate(template, { items: filteredItems })
+  async getItemTemplate(filteredItems, category) {
+    const { itemType } = this.selectIndex(category)
+    const items = filteredItems.filter(Boolean).map((item) => ({
+      ...item,
+      compendiumLabel: item.compendiumLabel || this.resolveCompendiumLabel(item.compendium),
+      typeLabel: item.typeLabel || this.resolveTypeLabel(itemType, item.type),
+    }))
+
+    if (this.viewMode === 'list') {
+      const columns = this.getListColumns(category).map((col) => ({
+        ...col,
+        sorted: this.listSort.column === col.id,
+        sortDir: this.listSort.direction,
+      }))
+      for (const item of items) {
+        for (const col of columns) {
+          if (col.id === 'name' || col.id === 'type') continue
+          const raw = item[col.id]
+          if (col.id === 'price') item.canPay = Number(raw) > 0
+          item[col.id] = raw === undefined || raw === null || raw === '' ? '-' : String(raw)
+        }
+      }
+      return await renderTemplate('systems/dsk/templates/system/libraryItemList.hbs', { items, columns })
+    }
+
+    return await renderTemplate('systems/dsk/templates/system/libraryItem.hbs', { items })
   }
 
   async renderResult(filteredItems, category, isPaged) {
-    const resultField = $(this.element).find(`[data-tab="${category}"] .searchResult .item-list`)
-    const innerhtml = $(await this.getItemTemplate(filteredItems, category))
+    const searchResult = $(this.element).find(`[data-tab="${category}"] .searchResult`)
+    if (!searchResult.length) return
+    searchResult.find('.loader').remove()
+    searchResult.attr('data-view-mode', this.viewMode)
+    const html = await this.getItemTemplate(filteredItems, category)
 
-    if (!isPaged) resultField.html(innerhtml)
-    else resultField.append(innerhtml)
+    if (this.viewMode === 'list') {
+      if (!isPaged) searchResult.html(html)
+      else searchResult.find('.library-list-table tbody').append($(html).find('tbody').children())
+    } else {
+      let resultField = searchResult.find('.item-list')
+      if (!resultField.length) {
+        searchResult.html('<ul class="item-list"></ul>')
+        resultField = searchResult.find('.item-list')
+      }
+      const innerhtml = $(html)
+      if (!isPaged) resultField.html(innerhtml)
+      else resultField.append(innerhtml)
+    }
+
+    this.updateResultCount(category)
   }
 
   async filterItems(documentGroup, page) {
+    if (!documentGroup || !this.element) return [];
+    const generation = (this._filterGeneration = (this._filterGeneration || 0) + 1);
     const filteredItems = this.advancedFiltering && documentGroup != "journal" ?
       await this.advancedFilterStuff(documentGroup, page) :
       await this.filterStuff(documentGroup, page);
+    if (generation !== this._filterGeneration || !this.element) return filteredItems;
     await this.renderResult(filteredItems, documentGroup, page);
     return filteredItems;
+  }
+
+  getListColumns(category) {
+    const selected = this.models[category]?.filter((entry) => entry.selected).map((entry) => entry.key) || [];
+    return ItemLibraryListColumns.columnsFor(category, selected);
+  }
+
+  _ensureSortColumn(category) {
+    const columns = this.getListColumns(category);
+    if (!columns.some((col) => col.id === this.listSort.column)) {
+      this.listSort = { column: 'name', direction: 'asc' };
+    }
+    return columns;
+  }
+
+  _activeSortColumn(category) {
+    const columns = this.getListColumns(category);
+    return columns.find((col) => col.id === this.listSort.column) || columns[0];
+  }
+
+  _compareLibraryRows(a, b, category) {
+    const { itemType } = this.selectIndex(category);
+    if (!a.typeLabel) a.typeLabel = this.resolveTypeLabel(itemType, a.type);
+    if (!b.typeLabel) b.typeLabel = this.resolveTypeLabel(itemType, b.type);
+    this._ensureSortColumn(category);
+    return ItemLibraryListColumns.compare(a, b, this._activeSortColumn(category), this.listSort.direction);
+  }
+
+  _syncViewButtons() {
+    if (!this.element) return;
+    for (const button of this.element.querySelectorAll('[data-action="selectLibraryView"]')) {
+      button.setAttribute('aria-pressed', button.dataset.view === this.viewMode ? 'true' : 'false');
+    }
+    for (const result of this.element.querySelectorAll('.searchResult')) {
+      result.dataset.viewMode = this.viewMode;
+    }
+  }
+
+  updateResultCount(category) {
+    const el = this.element?.querySelector('[data-result-count]');
+    if (!el) return;
+    const counts = this.resultCounts[category];
+    if (!counts?.total) {
+      el.textContent = '';
+      return;
+    }
+    el.textContent = game.i18n.format('dsk.Library.resultCount', { shown: counts.shown, total: counts.total });
+  }
+
+  resolveCompendiumLabel(packId) {
+    if (!packId) return game.i18n.localize('dsk.Library.worldItem');
+    return game.packs.get(packId)?.metadata?.label || packId;
+  }
+
+  resolveTypeLabel(documentName, type) {
+    if (!type || type === 'JournalEntry') return game.i18n.localize('Journal');
+    const langKey = `TYPES.${documentName}.${type}`;
+    return game.i18n.has(langKey) ? game.i18n.localize(langKey) : type;
   }
 
   async buildEquipmentIndex() {
@@ -458,94 +604,162 @@ export default class DSKItemLibrary extends DefaultAppv2 {
 
   async _createIndex(documentName, worldItems) {
     const index = this.findIndex(documentName);
-    if (index.build) return;
+    if (!index || index.complete) return;
+    if (index.buildPromise && !index.abortController?.signal.aborted) return index.buildPromise;
+
+    index.abortController?.abort();
+    const controller = new AbortController();
+    index.abortController = controller;
+    const previous = index.buildPromise;
 
     index.build = true;
-    index.store = {};
-    index.buildToken = this.indexLoader?.bumpBuildToken?.() || (index.buildToken + 1);
+    index.buildPromise = (async () => {
+      if (previous) await previous.catch(() => {});
+      if (controller.signal.aborted || index.complete) return;
+      await this._populateIndex(documentName, worldItems, controller.signal);
+    })().finally(() => {
+      if (index.abortController === controller) {
+        index.build = false;
+        index.buildPromise = undefined;
+      }
+    });
+
+    return index.buildPromise;
+  }
+
+  async _populateIndex(documentName, worldItems, signal) {
+    const index = this.findIndex(documentName);
+    if (!index || index.complete || signal.aborted) return;
+
+    this.indexLoader?.resume();
+    index.seenPacks = index.seenPacks || new Set();
     const progress = ui.notifications.info('dsk.Library.loading', { format: { item: "" }, progress: true });
-    this.showLoading(documentName);
+    const activeTab = this.element?.querySelector('.tab.active')?.dataset.tab;
+    const activeType = activeTab ? this.selectIndex(activeTab).itemType : undefined;
+    if (activeTab && activeType === documentName) this.showLoading(activeTab);
 
-    const packs = game.packs.filter(p =>
-      p.documentName === documentName &&
-      (game.user.isGM || p.visible)
-    );
+    try {
+      const packs = game.packs.filter(p =>
+        p.documentName === documentName &&
+        (game.user.isGM || p.visible)
+      );
 
-    index.workerReady = false;
-    if (!this.indexLoader?.enabled) {
-      this.hideLoading(documentName);
-      index.build = false;
-      ui.notifications.error('DSK | ItemLibrary: Worker indexing unavailable');
-      return;
-    }
+      if (!index.workerReady) {
+        if (!this.indexLoader?.enabled) {
+          ui.notifications.error('DSK | ItemLibrary: Worker indexing unavailable');
+          return;
+        }
 
-    const fields = this.systemConfiguration.getSearchFields(documentName, undefined, this.fullTextSearch).index;
-    await this.indexLoader.reset({ documentName, token: index.buildToken });
-    const ok = await this.indexLoader.ensureIndex({
-      documentName,
-      fields,
-      fullTextSearch: this.fullTextSearch,
-      token: index.buildToken
-    });
-    index.workerReady = !!ok;
-    if (!index.workerReady) {
-      this.hideLoading(documentName);
-      index.build = false;
-      ui.notifications.error('DSK | ItemLibrary: Worker indexing failed');
-      return;
-    }
+        index.store = {};
+        index.seenPacks = new Set();
+        index.buildToken = this.indexLoader?.bumpBuildToken?.() || (index.buildToken + 1);
+        const fields = this.systemConfiguration.getSearchFields(documentName, undefined, this.fullTextSearch).index;
+        await this.indexLoader.reset({ documentName, token: index.buildToken });
+        if (signal.aborted) return;
+        const ok = await this.indexLoader.ensureIndex({
+          documentName,
+          fields,
+          fullTextSearch: this.fullTextSearch,
+          token: index.buildToken
+        });
+        if (signal.aborted) return;
+        index.workerReady = !!ok;
+        if (!index.workerReady) {
+          ui.notifications.error('DSK | ItemLibrary: Worker indexing failed');
+          return;
+        }
 
-    await this.indexWorldItems(worldItems, documentName);
-    progress.update({
-      message: 'dsk.Library.loading',
-      format: { item: "world items" },
-      pct: 0.1
-    });
-
-    const percentage = 0.9 / Math.max(packs.length, 1);
-    let completedCount = 0;
-
-    const getDocumentsFunction = documentName === "JournalEntry"
-      ? p => p.getDocuments()
-      : documentName === "Actor"
-        ? p => p.getIndex({ fields: ["name", "img", "type"] })
-        : p => p.getDocuments({ type__in: Object.keys(game.system.documentTypes.Item).filter(x => x != 'information') });
-
-    await Promise.all(packs.map(async (p, i) => {
-      if (i > 2) {
-        await new Promise(resolve => setTimeout(resolve, 50 * (i % 3)));
       }
 
-      const documents = await getDocumentsFunction(p);
+      if (!index.worldBuild) {
+        await this.indexWorldItems(worldItems, documentName, signal);
+        if (signal.aborted) return;
+      }
 
-      const batch = [];
-      const BATCH_SIZE = 200;
-      for (const item of documents) {
-        const so = SearchDocument.toSearchableObject(item, documentName);
-        index.store[so.uuid] = so;
-        batch.push(so);
+      progress.update({
+        message: 'dsk.Library.loading',
+        format: { item: "world items" },
+        pct: 0.1
+      });
+      await this._refreshVisibleResults(documentName);
+      if (signal.aborted) return;
 
-        if (batch.length >= BATCH_SIZE) {
-          await this.indexLoader.addBatch({ documentName, batch, token: index.buildToken });
-          batch.length = 0;
+      const pending = packs.filter(p => !index.seenPacks.has(p.collection));
+      const percentage = 0.9 / Math.max(packs.length, 1);
+      let completedCount = packs.length - pending.length;
+      const getDocumentsFunction = documentName === "JournalEntry"
+        ? p => p.getDocuments()
+        : documentName === "Actor"
+          ? p => p.getIndex({ fields: ["name", "img", "type"] })
+          : p => p.getDocuments({ type__in: Object.keys(game.system.documentTypes.Item).filter(x => x != 'information') });
+
+      for (const p of pending) {
+        if (signal.aborted || this.indexLoader?.paused) return;
+        try {
+          const documents = await getDocumentsFunction(p);
+          if (signal.aborted || this.indexLoader?.paused) return;
+          await this._indexDocumentList(documents, documentName, index, signal);
+          if (signal.aborted || this.indexLoader?.paused) return;
+          index.seenPacks.add(p.collection);
+          completedCount++;
+          progress.update({
+            message: 'dsk.Library.loading',
+            format: { item: `${p.metadata.label} (${p.metadata.id})` },
+            pct: 0.1 + (completedCount * percentage)
+          });
+          await this._yield();
+          await this._refreshVisibleResults(documentName);
+        } catch (err) {
+          if (signal.aborted) return;
+          console.warn(`DSK | ItemLibrary: failed to index pack ${p.collection}`, err);
         }
       }
 
-      if (batch.length) {
-        await this.indexLoader.addBatch({ documentName, batch, token: index.buildToken });
+      if (signal.aborted || this.indexLoader?.paused) return;
+      index.complete = true;
+      progress.update({ message: 'dsk.Library.loading', format: { item: "" }, pct: 1 });
+      await this._refreshVisibleResults(documentName);
+    } finally {
+      if (this.element) this.element.querySelectorAll('.loader').forEach((node) => node.remove());
+      if (signal.aborted) progress.remove?.();
+    }
+  }
+
+  async _indexDocumentList(documents, documentName, index, signal) {
+    if (!documents?.length || !index?.workerReady) return;
+
+    const batch = [];
+    const batchSize = 200;
+    for (const item of documents) {
+      if (signal?.aborted || this.indexLoader?.paused) return;
+      const so = SearchDocument.toSearchableObject(item, item.documentName || documentName);
+      index.store[so.uuid] = so;
+      batch.push(so);
+
+      if (batch.length >= batchSize) {
+        await this.indexLoader.addBatch({ documentName, batch: batch.slice(), token: index.buildToken });
+        batch.length = 0;
+        await this._yield();
       }
+    }
 
-      completedCount++;
-      progress.update({
-        message: 'dsk.Library.loading',
-        format: { item: `${p.metadata.label} (${p.metadata.id})` },
-        pct: 0.1 + (completedCount * percentage)
-      });
-    }));
+    if (batch.length && !signal?.aborted && !this.indexLoader?.paused) {
+      await this.indexLoader.addBatch({ documentName, batch: batch.slice(), token: index.buildToken });
+    }
+  }
 
-    progress.update({ message: 'dsk.Library.loading', format: { item: "" }, pct: 1 });
+  _yield() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
 
-    this.hideLoading(documentName);
+  async _refreshVisibleResults(documentName) {
+    if (!this.rendered || !this.element) return;
+    const tab = this.element.querySelector('.tab.active')?.dataset.tab;
+    if (!tab) return;
+    const { index, itemType } = this.selectIndex(tab);
+    if (!index || itemType !== documentName) return;
+    if (Number(index.next) > this.pageSize) return;
+    await this.filterItems(tab);
   }
 
   subcategoryFields(subcategory) {
@@ -557,16 +771,12 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     return field;
   }
 
-  async indexWorldItems(worldItems, documentName) {
+  async indexWorldItems(worldItems, documentName, signal) {
+    const wrapper = this.findIndex(documentName);
     if (game.settings.get('dsk', 'indexWorldItems')) {
-      for (const item of worldItems.filter(x => x.visible)) {
-        const wrapper = this.findIndex(documentName);
-        const so = SearchDocument.toSearchableObject(item, documentName);
-        wrapper.store[so.uuid] = so;
-        if (wrapper.workerReady) await this.indexLoader.addBatch({ documentName, batch: [so], token: wrapper.buildToken });
-      }
+      await this._indexDocumentList(worldItems.filter(x => x.visible), documentName, wrapper, signal);
     }
-    this.findIndex(documentName).worldBuild = true
+    if (!signal?.aborted) wrapper.worldBuild = true;
   }
 
   selectIndex(category) {
@@ -733,7 +943,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     const source = this
     html.find('.filterCategories .filter').on('change', ev => this.filterChanged(ev))
     html.find('.changeSettings').on('click', (ev) => this.onChangeSetting(ev))
-    html.find(".filterBy-search").on('keyup', ev => this._onFilterBySearch(ev))
+    html.find(".filterBy-search").on('keyup input search', ev => this._onFilterBySearch(ev))
     html.on("mousedown", ".searchResult .browser-item", ev => this._onItemNameClick(ev))
     html.on("mouseenter", ".searchResult .browser-item", ev => this._onItemHover(ev))
     html.on('click', ".searchResult .browser-item", ev => this._openItem(ev))
@@ -755,9 +965,11 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       this._debouncedFilterItems(category);
     });
 
-    // Wait for initialization before building index
     await this._initPromise;
-    this.buildItemIndex()
+    const tab = this.element.querySelector('.tab.active')?.dataset.tab || 'equipment';
+    this.buildItemIndex().then(() => {
+      if (this.rendered) this.filterItems(tab);
+    });
   }
 
   async _openItem(ev) {
@@ -849,6 +1061,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     if (model) {
       model.selected = isChecked;
     }
+    ev.currentTarget.closest('.library-filter-chip')?.classList.toggle('active', isChecked);
 
     if (this.advancedFiltering) {
       const dataFilters = $(this.element).find('.detailFilters');
@@ -862,6 +1075,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
         const template = await this.buildDetailFilter(category, type);
         $(this.element).find('.advancedSearch .groupbox').html(template);
         ev.currentTarget.checked = isChecked;
+        ev.currentTarget.closest('.library-filter-chip')?.classList.add('active');
       }
     }
 
@@ -871,11 +1085,13 @@ export default class DSKItemLibrary extends DefaultAppv2 {
   _tearDown(options) {
     super._tearDown(options);
     for (let key in this.indexes) {
+      this.indexes[key].abortController?.abort();
       if (this.indexes[key].observer) {
         this.indexes[key].observer.disconnect();
         this.indexes[key].observer = undefined;
       }
     }
+    this.indexLoader?.pause();
     for (let key in this.detailFilter) {
       if (this.detailFilter[key].observer) {
         this.detailFilter[key].observer.disconnect();
@@ -904,7 +1120,10 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     try {
       if (typeof effectiveCategory === 'string') this.setBGImage([1], effectiveCategory);
       const loading = $(`<div class="loader"><i class="fa fa-4x fa-spinner fa-spin"></i>${_loc('dsk.Library.buildingIndex')}</div>`);
-      loading.appendTo(target.find('.searchResult'));
+      const mount = typeof effectiveCategory === 'string'
+        ? target.find(`[data-tab="${effectiveCategory}"] .searchResult`)
+        : target.find('.searchResult');
+      loading.appendTo(mount.length ? mount : target.find('.searchResult'));
     } catch (e) {
     }
   }
@@ -931,24 +1150,55 @@ export default class DSKItemLibrary extends DefaultAppv2 {
   // Static action handlers
   static _toggleAdvancedMode(ev, target) {
     this.advancedFiltering = !this.advancedFiltering
+    target.classList.toggle("on", this.advancedFiltering)
+    target.setAttribute("aria-pressed", this.advancedFiltering ? "true" : "false")
     if (this.advancedFiltering) {
-      $(this.element).find('.toggleAdvancedMode').addClass("on")
       $(this.element).find('.advancedSearch').fadeIn()
       this.setAdvancedFilters()
     } else {
-      $(this.element).find('.toggleAdvancedMode').removeClass("on")
       $(this.element).find('.advancedSearch').fadeOut()
     }
   }
 
   static _toggleWorldIndex(ev, target) {
-    game.settings.set("dsk", "indexWorldItems", !game.settings.get("dsk", "indexWorldItems"))
-    $(target).toggleClass("on")
+    const next = !game.settings.get("dsk", "indexWorldItems")
+    game.settings.set("dsk", "indexWorldItems", next)
+    target.classList.toggle("on", next)
+    target.setAttribute("aria-pressed", next ? "true" : "false")
   }
 
   static _fulltextsearch(ev, target) {
-    game.settings.set("dsk", "indexDescription", !game.settings.get("dsk", "indexDescription"))
-    $(target).toggleClass("on")
+    const next = !game.settings.get("dsk", "indexDescription")
+    game.settings.set("dsk", "indexDescription", next)
+    target.classList.toggle("on", next)
+    target.setAttribute("aria-pressed", next ? "true" : "false")
+  }
+
+  static _selectLibraryView(ev, target) {
+    const view = target.dataset.view
+    if (!DSKItemLibrary.VIEW_MODES.includes(view) || this.viewMode === view) return
+    this.viewMode = view
+    this._syncViewButtons()
+    const tab = this.element.querySelector('.tab.active')?.dataset.tab
+    if (!tab) return
+    const index = this.findIndex(tab)
+    if (index) index.next = undefined
+    this.filterItems(tab)
+  }
+
+  static _sortListColumn(ev, target) {
+    const column = target.dataset.sortCol
+    if (!column || target.dataset.sortable !== 'true') return
+    if (this.listSort.column === column) {
+      this.listSort.direction = this.listSort.direction === 'asc' ? 'desc' : 'asc'
+    } else {
+      this.listSort = { column, direction: 'asc' }
+    }
+    const tab = this.element.querySelector('.tab.active')?.dataset.tab
+    if (!tab) return
+    const index = this.findIndex(tab)
+    if (index) index.next = undefined
+    this.filterItems(tab)
   }
 
   static async _filterChange(ev, target) {

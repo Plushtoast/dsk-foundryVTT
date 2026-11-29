@@ -107,6 +107,19 @@ export function setupConfiguration() {
         default: false,
         type: Boolean
     });
+    game.settings.register("dsk", "inventoryBrowser", {
+        scope: "client",
+        config: false,
+        type: Object,
+        default: {
+            category: "all",
+            sort: "name",
+            view: "list",
+            equipped: false,
+            useable: false,
+            hideEmpty: true,
+        },
+    });
     game.settings.register("dsk", "inventorySound", {
         name: "dsk.SETTINGS.inventorySound",
         hint: "dsk.SETTINGS.inventorySoundHint",

@@ -1,0 +1,25 @@
+<div class="row-section wrap skills table-header searchbox inventory-summary">
+    <div class="col morph lineheight">
+        <div class="actor-carry-box row-section wrap gap5px">
+            {{#if showCarry}}
+            <div class="row-section gap2px inventory-carry" data-tooltip-html="{{prepare.encumbranceTooltip}}" data-tooltip-direction="DOWN">
+                <span><i class="fas fa-weight-hanging"></i></span>
+                <span>{{prepare.totalWeight}}</span>
+                <span>/</span>
+                <b>{{prepare.carrycapacity}}</b>
+                <span>({{prepare.encumbrance}})</span>
+            </div>
+            {{/if}}
+            <div class="number-input item position-relative inventory-purse" data-tooltip="dsk.purse">
+                <i style="background-image: url('systems/dsk/icons/categories/money.webp')"></i>
+                <input type="number" name="system.money" value="{{actor.system.money}}" />
+            </div>
+        </div>
+    </div>
+    <div class="col morph row-section lineheight">
+        <div class="col ten center">
+            <i class="fas fa-search" data-tooltip="dsk.gearSearch"></i>
+        </div>
+        <input type="search" class="gearSearch col eighty" placeholder="{{localize 'dsk.gearSearch'}}" />
+    </div>
+</div>

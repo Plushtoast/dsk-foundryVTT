@@ -850,11 +850,27 @@
         "statuseffects": "Statuseffekte",
         "equipmentType": "Ausrüstungskategorie",
         "carrycapacity": "Tragekraft",
+        "encumbranceTooltip": "<div class=\"center\"><i class=\"fas fa-weight-hanging\"></i> <b>Tragekraft</b></div>Traglast: {carrycapacity} Stein<br>Aktuell: {totalWeight} Stein<br>Belastung: {encumbrance}<p>Ein Charakter kann ohne Schwierigkeiten KK × 0,2 Stein mit sich tragen. Für jeweils 0,5 weitere Stein, die er mit sich herumträgt, erleidet er eine Stufe Belastung. Da Rüstungen per se Belastung erzeugen, werden sie hierbei nicht eingerechnet. Die Belastung durch eine Rüstung ist gleich ihrem Rüstungsschutz.</p><p>Solange diese Lasten getragen werden, erleidet der Charakter entsprechende Stufen an Belastung. Werden die Lasten abgelegt, verschwinden auch die Belastungsstufen. Pro Stufe erhält der Charakter eine Erschwernis von -1 auf Fertigkeiten, die durch Belastung erschwert werden. Bei Stufe 8 erleidet er den Status Fixiert.</p>",
         "wearable": "Ausrüstbar",
         "FW": "Fertigkeitswert",
         "PW": "Probenwert",
         "searchTalents": "Talente durchsuchen",
         "gearSearch": "Ausrüstung durchsuchen",
+        "INVENTORY": {
+            "all": "Alles",
+            "sortName": "Nach Name",
+            "sortWeight": "Nach Gewicht",
+            "sortType": "Nach Kategorie",
+            "viewList": "Liste",
+            "viewGrid": "Kacheln",
+            "viewDetailed": "Details",
+            "chipEquipped": "Ausgerüstet",
+            "chipUseable": "Benutzbar",
+            "chipHideEmpty": "Leere Gruppen ausblenden",
+            "openContainer": "Inhalt öffnen",
+            "closeContainer": "Zurück",
+            "uses": "Anwendungen"
+        },
         "Current": "Aktuell",
         "equipped": "Ausgerüstet",
         "purse": "Geldbeutel",
@@ -989,7 +1005,12 @@
             "indexWorldItems": "Welt Items indexieren (Deaktivieren verbessert Leistung, erfordert neuladen der Welt)",
             "fullTextSearch": "Volltextsuche (Deaktivieren verbessert Leistung, erfordert neuladen der Welt)",
             "loading": "Lade {item}...",
-            "payDrag": "Ziehen zum Bezahlen"
+            "payDrag": "Ziehen zum Bezahlen",
+            "viewMode": "Ansicht",
+            "layoutCards": "Karten",
+            "layoutList": "Tabelle",
+            "resultCount": "{shown} / {total}",
+            "worldItem": "Welt"
         },
         "consumable": {
             "category": {

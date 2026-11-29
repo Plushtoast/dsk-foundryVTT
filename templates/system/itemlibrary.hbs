@@ -1,31 +1,44 @@
 <div class="itemLibrary flexcol">
+    <div class="itemlibrary-header-toolbar">
+        <div class="itemlibrary-search-wrap">
+            <input class="input-text filterBy-search" name="librarySearch" type="search" placeholder="{{localize 'dsk.Library.searchPlaceholder'}}" />
+        </div>
+        <div class="split-button" role="group" aria-label="{{localize 'dsk.Library.viewMode'}}">
+            <button type="button" class="ui-control icon fas fa-id-card" data-action="selectLibraryView" data-view="cards" aria-pressed="{{#if (eq viewMode 'cards')}}true{{else}}false{{/if}}" data-tooltip="dsk.Library.layoutCards"></button>
+            <button type="button" class="ui-control icon fas fa-list" data-action="selectLibraryView" data-view="list" aria-pressed="{{#if (eq viewMode 'list')}}true{{else}}false{{/if}}" data-tooltip="dsk.Library.layoutList"></button>
+        </div>
+        <button type="button" class="icon fas fa-brain noBorder dskdesignbutton toggleAdvancedMode {{advancedMode}}" data-action="toggleAdvancedMode" data-tooltip="dsk.Library.advanced" aria-pressed="{{#if advancedMode}}true{{else}}false{{/if}}"></button>
+        <button type="button" class="icon fas fa-globe-europe noBorder dskdesignbutton toggleWorldIndex {{worldIndexed}}" data-action="toggleWorldIndex" data-tooltip="dsk.Library.indexWorldItems" aria-pressed="{{#if worldIndexed}}true{{else}}false{{/if}}"></button>
+        <button type="button" class="icon fas fa-align-center noBorder dskdesignbutton fulltextsearch {{fullTextEnabled}}" data-action="fulltextsearch" data-tooltip="dsk.Library.fullTextSearch" aria-pressed="{{#if fullTextEnabled}}true{{else}}false{{/if}}"></button>
+        <span class="library-result-count" data-result-count></span>
+    </div>
 
-    <nav class="sheet-tabs tabs" data-group="sheet">
-        <a class="item flexcol active" data-action="tab" data-group="sheet" data-tab="equipment">
+    <nav class="sheet-tabs tabs" data-group="{{tabs.equipment.group}}">
+        <a class="item flexcol {{tabs.equipment.cssClass}}" data-action="tab" data-group="{{tabs.equipment.group}}" data-tab="equipment">
             <div><img src="systems/dsk/icons/categories/equipment.webp" class="centerMargin" height="20" /></div>
             <span>{{localize "TYPES.Item.equipment"}}</span>
         </a>
-        <a class="item flexcol" data-action="tab" data-group="sheet" data-tab="character">
+        <a class="item flexcol {{tabs.character.cssClass}}" data-action="tab" data-group="{{tabs.character.group}}" data-tab="character">
             <div><img src="systems/dsk/icons/categories/advantage.webp" class="centerMargin" height="20" /></div>
             <span>{{localize "TYPES.Actor.character"}}</span>
         </a>
-        <a class="item flexcol" data-action="tab" data-group="sheet" data-tab="journal">
+        <a class="item flexcol {{tabs.journal.cssClass}}" data-action="tab" data-group="{{tabs.journal.group}}" data-tab="journal">
             <div><img src="systems/dsk/icons/categories/DSK-Auge.webp" class="centerMargin" height="20" /></div>
             <span>{{localize "Journal"}}</span>
         </a>
-        <a class="item flexcol" data-action="tab" data-group="sheet" data-tab="spell">
+        <a class="item flexcol {{tabs.spell.cssClass}}" data-action="tab" data-group="{{tabs.spell.group}}" data-tab="spell">
             <div><img src="systems/dsk/icons/categories/ahnengabe.webp" class="centerMargin" height="20" /></div>
             <span>{{localize "dsk.SPECIALABILITYCATEGORIES.ahnen"}}</span>
         </a>
         {{#if isGM}}
-        <a class="item flexcol" data-action="tab" data-group="sheet" data-tab="zoo">
+        <a class="item flexcol {{tabs.zoo.cssClass}}" data-action="tab" data-group="{{tabs.zoo.group}}" data-tab="zoo">
             <div><img src="systems/dsk/icons/categories/profession.webp" class="centerMargin" height="20" /></div>
             <span>{{localize "dsk.zoo"}}</span>
         </a>{{/if}}
     </nav>
 
     <section class="content">
-        <div class="row-section">
+        <div class="row-section itemlibrary-body">
             <div class="col third advancedSearch" {{#unless advancedMode}}style="display:none" {{/unless}}>
                 <label class="label-text">{{localize 'dsk.Library.advanced'}}</label>
                 <div class="groupbox">
@@ -33,67 +46,23 @@
                 </div>
             </div>
             <div class="col seventy contentShow">
-                {{#each categories as |cat i|}}
-                <div class="tab scrollable {{@key}} {{#if @first}}active{{/if}}" data-tab="{{@key}}" data-group="sheet">
-                    <div class="row-section">
-                        <div class="col">
-                            <div>
-                                <div class="form-group libButton">
-                                    <label class="label-text">{{ localize "dsk.Library.search"}}</label>
-                                    <label class="label-text">
-                                        <a data-tooltip="dsk.Library.advanced" data-action="toggleAdvancedMode" class="toggleAdvancedMode {{../advancedMode}}">
-                                            <i class="fas fa-toggle-off"></i> <i class="fas fa-brain"></i>
-                                        </a>
-                                    </label>
-                                    <label class="label-text"><a data-tooltip="dsk.Library.indexWorldItems" data-action="toggleWorldIndex" class="toggleWorldIndex {{../worldIndexed}}">
-                                        <i class="fas fa-toggle-off"></i> <i class="fas fa-globe-europe"></i></a>
-                                    </label>
-                                    <label class="label-text"><a data-tooltip="dsk.Library.fullTextSearch" data-action="fulltextsearch" class="fulltextsearch {{../fullTextEnabled}}">
-                                        <i class="fas fa-toggle-off"></i> <i class="fas fa-align-center"></i></a>
-                                    </label>
-                                    <input class="input-text filterBy-search" name="librarySearch" type="text" placeholder="{{localize 'dsk.Library.searchPlaceholder'}}" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {{#if cat}}
-                    <div class="row-section filterCategories">
-                        <div class="col">
-                            <div class="groupbox">
-                                <div class="row-section">
-                                    <div class="col">
-                                        <p>{{localize "dsk.Library.searchCategoryDescription"}}</p>
-                                    </div>
-                                </div>
-                                <div class="row-section">
-                                    <div class="col">
-                                        <ul class="wrap categories">
-                                            {{#each cat as |val fil|}}
-                                            <li data-tooltip="{{val.label}}"><input class="filter" type="checkbox" id="filter_{{val.key}}" data-category="{{@../key}}" data-type="{{val.key}}" {{checked val.selected}} /><label for="filter_{{val.key}}">{{val.label}}</label></li>
-                                            {{/each}}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {{/if}}
-                    <div class="row-section ">
-                        <a data-action="showDetails" class="showDetails dskhidden" data-btn="{{@key}}" data-tooltip="dsk.SHEET.collapse"><i class="fa fa-caret-right"></i></a>
-                    </div>
-                    <div class="row-section libcontainer libraryImg">
-                        <div class="col third detailBox dskhidden">
-
-                        </div>
-                        <div class="col seventy row-section wrap searchResult">
-                            <ul class="item-list save-scroll">
-                            </ul>
-                        </div>
-                    </div>
-
+                <div class="tab equipment {{tabs.equipment.cssClass}}" data-tab="equipment" data-group="{{tabs.equipment.group}}">
+                    {{> systems/dsk/templates/system/libraryCategory.hbs filters=categories.equipment categoryId="equipment" viewMode=viewMode}}
                 </div>
-
-                {{/each}}
+                <div class="tab character {{tabs.character.cssClass}}" data-tab="character" data-group="{{tabs.character.group}}">
+                    {{> systems/dsk/templates/system/libraryCategory.hbs filters=categories.character categoryId="character" viewMode=viewMode}}
+                </div>
+                <div class="tab journal {{tabs.journal.cssClass}}" data-tab="journal" data-group="{{tabs.journal.group}}">
+                    {{> systems/dsk/templates/system/libraryCategory.hbs filters=categories.journal categoryId="journal" viewMode=viewMode}}
+                </div>
+                <div class="tab spell {{tabs.spell.cssClass}}" data-tab="spell" data-group="{{tabs.spell.group}}">
+                    {{> systems/dsk/templates/system/libraryCategory.hbs filters=categories.spell categoryId="spell" viewMode=viewMode}}
+                </div>
+                {{#if isGM}}
+                <div class="tab zoo {{tabs.zoo.cssClass}}" data-tab="zoo" data-group="{{tabs.zoo.group}}">
+                    {{> systems/dsk/templates/system/libraryCategory.hbs filters=categories.zoo categoryId="zoo" viewMode=viewMode}}
+                </div>
+                {{/if}}
             </div>
         </div>
     </section>

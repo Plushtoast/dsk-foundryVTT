@@ -523,6 +523,8 @@ DSK.sizeCategories = {
     "giant": "dsk.SIZE.giant"
 }
 
+DSK.equipmentTypeImages = {};
+
 DSK.equipmentTypes = {
     "misc": "dsk.Equipment.misc",
     "clothes": "dsk.Equipment.clothes",

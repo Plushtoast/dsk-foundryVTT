@@ -49,6 +49,13 @@ export default class ActorSheetNPC extends ActorSheetCharacter {
         inventory: {
             template: 'systems/dsk/templates/actors/actor-equipment.hbs',
             scrollable: [''],
+            templates: [
+                'systems/dsk/templates/actors/parts/gearSearch.hbs',
+                'systems/dsk/templates/actors/parts/inventory-summary.hbs',
+                'systems/dsk/templates/actors/parts/inventory-toolbar.hbs',
+                'systems/dsk/templates/actors/parts/inventory-item-row.hbs',
+                'systems/dsk/templates/actors/parts/purse.hbs',
+            ],
         },
     }
 }

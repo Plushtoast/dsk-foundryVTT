@@ -1,0 +1,50 @@
+<div class="actor-equipment-item-wrapper col item{{#if item.inventoryUsable}} is-usable{{/if}}{{#if item.toggleValue}} is-equipped{{/if}}" data-item-id="{{item._id}}" data-category="{{item.system.category}}" data-name="{{item.name}}" data-quantity="{{item.system.quantity}}">
+    <div class="actor-equipment-item row-section">
+        <div class="equipment-item-image col eight image {{item.enchantClass}}">
+            <div class="image" style="background-image: url('{{item.img}}')" data-action="itemEdit"></div>
+        </div>
+        <div class="col withContext equipment-item-name">
+            <a data-action="itemEdit">{{item.name}}</a>
+            <div class="inventory-item-glance">
+                {{#each item.inventoryGlance as |badge|}}
+                <span class="inventory-badge" data-tooltip="{{badge.tooltip}}"><i class="{{badge.icon}}"></i>{{badge.text}}</span>
+                {{/each}}
+            </div>
+        </div>
+        {{#if (eq item.system.category 'bags')}}
+        <div class="col five center equipment-item-bagweight">
+            {{item.system.bagweight}}
+        </div>
+        {{/if}}
+        <div class="col eight center equipment-item-status" {{#if (eq item.system.category 'bags')}} data-tooltip="dsk.SHEET.weightOnActor" {{/if}}>
+            {{#if item.inventoryUsable}}
+            <button type="button" class="inventory-tile-use icon noBorder dskdesignbutton very-small fas fa-hand-pointer" data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect"></button>
+            {{/if}}
+            {{#if item.toggle}}
+            <button type="button" class="icon noBorder dskdesignbutton very-small {{#if item.toggleValue}}far fa-check-circle{{else}}far fa-circle{{/if}}" data-action="itemToggle" data-tooltip="dsk.equipped"></button>
+            {{/if}}
+        </div>
+        <div class="col eight center equipment-item-quantity">
+            <button type="button" class="noBorder dskdesignbutton very-small" data-action="quantityClick">{{item.system.quantity}}</button>
+        </div>
+        <div class="col eight center equipment-item-weight">
+            {{item.system.preparedWeight}}
+        </div>
+        <div class="col ten very-small center flexrow equipment-item-action">
+            {{#if item.OnUseEffect}}
+            <button type="button" data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="zeroMargin icon autoFlex fas fa-dice-six very-small noBorder dskdesignbutton inventory-row-use"></button>
+            {{/if}}
+            {{#if item.children}}
+            <button type="button" data-action="inventoryOpenContainer" class="zeroMargin icon fas fa-chevron-right very-small noBorder autoFlex dskdesignbutton inventory-open" data-tooltip="dsk.INVENTORY.openContainer"></button>
+            {{/if}}
+            <button type="button" data-action="itemContextMenu" class="zeroMargin icon fas fa-ellipsis-vertical very-small autoFlex noBorder dskdesignbutton" data-tooltip="dsk.SHEET.EditItem"></button>
+        </div>
+    </div>
+    {{#if item.children}}
+    <div class="inventory-nested" data-search-open="{{#if item.searchOpen}}1{{else}}0{{/if}}"{{#unless item.searchOpen}} hidden{{/unless}}>
+        {{#each item.children as |child|}}
+        {{> systems/dsk/templates/actors/parts/inventory-item-row.hbs item=child}}
+        {{/each}}
+    </div>
+    {{/if}}
+</div>

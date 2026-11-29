@@ -385,8 +385,10 @@ export default class ItemDSK extends Item{
                         }, 0)
                     }
 
-                    skMod.push(target.actor.system.stats.sk.max * -1 - spellResistance)
-                    zkMod.push(target.actor.system.stats.zk.max * -1 - spellResistance)
+                    const itemResistSk = Number(getProperty(target.actor, `system.stats.sk.${source.type}resist`)) || 0
+                    const itemResistZk = Number(getProperty(target.actor, `system.stats.zk.${source.type}resist`)) || 0
+                    skMod.push((target.actor.system.stats.sk.max + itemResistSk) * -1 - spellResistance)
+                    zkMod.push((target.actor.system.stats.zk.max + itemResistZk) * -1 - spellResistance)
                 }
             })
         }
@@ -996,6 +998,40 @@ class ItemAhnengabe extends ItemDSK{
         return res
     }
 
+    static aspectsOf(item) {
+        const distribution = item.system?.distribution || ""
+        const aspects = []
+        for (const group of distribution.matchAll(/\(([^)]+)\)/g)) {
+            for (const aspect of group[1].split(",")) {
+                const name = aspect.trim()
+                if (name) aspects.push(name)
+            }
+        }
+        return aspects
+    }
+
+    static propertyModifiers(actor, item) {
+        const aspects = ItemAhnengabe.aspectsOf(item)
+        const feature = actor?.system?.skillModifiers?.feature
+        if (!aspects.length || !feature) return []
+
+        const res = []
+        for (const key of ["FP", "step", "QL", "TPM", "FW", "AePCost"]) {
+            const type = key == "step" ? "" : key
+            for (const modifier of feature[key] || []) {
+                if (!aspects.includes(modifier.target)) continue
+                res.push({
+                    name: modifier.source,
+                    value: modifier.value,
+                    type,
+                    source: modifier.source,
+                    selected: true,
+                })
+            }
+        }
+        return res
+    }
+
     static getSituationalModifiers(situationalModifiers, actor, data, source) {
         situationalModifiers.push(
             ...AdvantageRulesDSK.getVantageAsModifier(actor, _loc("dsk.LocalizedIDs.magicalAttunement"), 1, true),
@@ -1005,7 +1041,7 @@ class ItemAhnengabe extends ItemDSK{
                 true
             ),
             ...AdvantageRulesDSK.getVantageAsModifier(actor, _loc("dsk.LocalizedIDs.boundToArtifact"), -1, true),
-            //...this.attackSpellMalus(source)
+            ...ItemAhnengabe.propertyModifiers(actor, source),
         )
 
         if (game.user.targets.size) {

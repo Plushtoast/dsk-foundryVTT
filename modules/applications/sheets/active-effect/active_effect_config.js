@@ -569,6 +569,18 @@ export default class DSKActiveEffectConfig extends foundry.applications.sheets.A
                 ph: descriptor,
             }
         ];
+        for (const model of ["ahnengabe", "poison"]) {
+            const modelName = DSKUtility.categoryLocalization(model)
+            for (const [stat, label] of [["sk", "dsk.soulpower"], ["zk", "dsk.toughness"]]) {
+                optns.push({
+                    name: `${_loc(label)} (${modelName})`,
+                    val: `system.stats.${stat}.${model}resist`,
+                    mode: 2,
+                    ph: "1",
+                })
+            }
+        }
+
         const models = ["ahnengabe", "skill", "feature"];
         for (const k of models) {
             let key = k == "skill" ? "skillglobal" : k;

@@ -1,5 +1,5 @@
 import ADVANCEDFILTERS from "./itemlibrary_advanced_filters.js";
-import DSK from "../../../config/config-dsk.js";
+import ItemLibraryListColumns from "./listColumns.js";
 
 export default class SearchDocument {
   static cachedKeys = {
@@ -29,11 +29,20 @@ export default class SearchDocument {
     }
   }
 
+  static packOf(item) {
+    if (item?.pack) return item.pack;
+    if (typeof item?.uuid === 'string' && item.uuid.startsWith('Compendium.')) {
+      const parts = item.uuid.split('.');
+      if (parts.length >= 4) return `${parts[1]}.${parts[2]}`;
+    }
+    return '';
+  }
+
   static toJournalSearchableObject(item) {
     return {
       uuid: item.uuid,
       name: item.name,
-      compendium: item.pack,
+      compendium: this.packOf(item),
       img: 'systems/dsk/icons/categories/DSK-Auge.webp',
       type: 'JournalEntry',
       description: item.pages.map(x => x.text?.content).join(" ")
@@ -46,12 +55,10 @@ export default class SearchDocument {
     const { descriptionKey, fields } = this.getSearchFields(documentName, item.type);
     const object = {
       uuid: item.uuid,
-      compendium: item.pack || ''
+      compendium: this.packOf(item)
     };
 
-    if (DSK.equipmentCategories.has(item.type)) {
-      object.price = foundry.utils.getProperty(item, "system.price.value") || 0;
-    }
+    Object.assign(object, ItemLibraryListColumns.readGlance(item));
 
     if (descriptionKey) {
       object.description = foundry.utils.getProperty(item, descriptionKey) || "";
