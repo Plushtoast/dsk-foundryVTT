@@ -595,7 +595,6 @@ export default class DiceDSK{
             pw += testData.advancedModifiers.fws + testData.advancedModifiers.chars[0] + testData.advancedModifiers.chars[1]
         }        
         
-        let fws = pw - roll.terms[0].results[0].result - roll.terms[2].results[0].result
         let crit = 1
         let botch = 20
         if (
@@ -605,21 +604,23 @@ export default class DiceDSK{
                 `${_loc("dsk.LocalizedIDs.incompetent")} (${testData.source.name})`
             )
         ) {
-            let reroll = await new Roll("1d20").evaluate()
-            let indexOfMinValue = res.reduce((iMin, x, i, arr) => (x < arr[iMin] ? i : iMin), 0)
-            let oldValue = roll.terms[indexOfMinValue * 2].total
-            fws += Math.max(res[indexOfMinValue], 0)
-            fws -= Math.max(0, reroll.total - tar[indexOfMinValue])
-            roll.editRollAtIndex([{index: indexOfMinValue, val: reroll.total}])
-            this._addRollDiceSoNice(testData, reroll, roll.terms[indexOfMinValue * 2].options)
+            const faces = [0, 1].map((index) => roll.terms[index * 2].results[0].result)
+            const dieIndex = faces[0] <= faces[1] ? 0 : 1
+            const oldValue = faces[dieIndex]
+            const reroll = await new Roll("1d20").evaluate()
+            const kept = Math.max(oldValue, reroll.total)
+            roll.editRollAtIndex([{ index: dieIndex, val: kept }])
+            await this._addRollDiceSoNice(testData, reroll, roll.terms[dieIndex * 2].options)
             description.push(
                 _loc("dsk.CHATNOTIFICATION.unableReroll", {
-                    die: indexOfMinValue + 1,
+                    die: dieIndex + 1,
                     oldVal: oldValue,
                     newVal: reroll.total,
+                    kept,
                 })
             )
         }
+        let fws = pw - roll.terms[0].results[0].result - roll.terms[2].results[0].result
         let automaticResult = 0
         if (
             testData.source.type == "skill" &&

@@ -1,8 +1,16 @@
 import DSKChatListeners from "../../applications/sidebar/chat_listeners.js";
 import DSK from "../../config/config-dsk.js";
+import { collapseTokenEffects } from "./token-effect-collapse.js";
 const { duplicate, getProperty } = foundry.utils
 
 export default class DSKStatusEffects{
+    static collapseTokenEffects(effects = [], actor) {
+        const catalog = globalThis.CONFIG?.statusEffects;
+        const views = collapseTokenEffects(effects, actor, catalog);
+        if (typeof globalThis._loc !== "function") return views;
+        return views.map((view) => ({ ...view, name: view.name ? _loc(view.name) : view.name }));
+    }
+
     static bindButtons(html) {
         html.find('.chat-condition').each(function(i, cond) {
             cond.setAttribute("draggable", true);

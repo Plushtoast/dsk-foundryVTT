@@ -1,4 +1,5 @@
 import DPS from "../../rules/automation/derepositioningsystem.js";
+import DSKStatusEffects from "../../documents/active-effect/status_effects.js";
 const { getProperty } = foundry.utils
 const { Token } = foundry.canvas.placeables;
 
@@ -14,16 +15,16 @@ export class DSKToken extends Token {
         let hasOverlay = false;
 
         if (this.actor) {
-            activeEffects = await this.actor.actorEffects();
+            activeEffects = DSKStatusEffects.collapseTokenEffects(await this.actor.actorEffects(), this.actor);
         }
 
         const promises = [];
         for (const effect of activeEffects) {
             if (!effect.img) continue;
-            if (effect.getFlag('core', 'overlay') && !hasOverlay) {
+            if (effect.overlay && !hasOverlay) {
                 promises.push(this._drawOverlay(effect.img, effect.tint));
                 hasOverlay = true;
-            } else promises.push(this._drawEffect(effect.img, effect.tint, getProperty(effect, 'flags.dsk.value')));
+            } else promises.push(this._drawEffect(effect.img, effect.tint, effect.value));
         }
         await Promise.allSettled(promises);
 

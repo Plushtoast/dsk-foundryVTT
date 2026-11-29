@@ -537,11 +537,12 @@ export default class ActorDSK extends Actor {
               for (let k of diesToReroll) {
                 const characteristic = newTestData.source.system[`characteristic${k + 1}`];
                 const attr = characteristic ? `${_loc(`dsk.characteristics.${characteristic}.abbr`)} - ` : "";
+                const original = newTestData.roll.terms[k * 2].results[0].result
+                const rolled = newRoll.terms[ind * 2].results[0].result
+                const kept = Math.min(original, rolled)
 
-                changedRolls.push(
-                  `${attr}${newTestData.roll.terms[k * 2].results[0].result}/${newRoll.terms[ind * 2].results[0].result}`
-                );
-                newTestData.roll.terms[k * 2].results[0].result = newRoll.terms[ind * 2].results[0].result;
+                changedRolls.push(`${attr}${original}/${kept}`);
+                newTestData.roll.terms[k * 2].results[0].result = kept;
 
                 ind += 1;
               }

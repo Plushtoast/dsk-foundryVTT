@@ -1,4 +1,5 @@
 import ActorDSK from "../../documents/actor/actor-dsk.js";
+import DSKStatusEffects from "../../documents/active-effect/status_effects.js";
 import { ActAttackDialog } from "../apps/dialogs/dialog-react.js"
 
 export class DSKCombatTracker extends foundry.applications.sidebar.tabs.CombatTracker {
@@ -59,13 +60,17 @@ export class DSKCombatTracker extends foundry.applications.sidebar.tabs.CombatTr
             turn.ongoing = remainders[0].remaining
         }
 
-        const effects = [];
+        const visible = [];
         for (const e of combatant.actor?.temporaryEffects || []) {
             if (e.statuses.has('defeated')) turn.defeated = true;
             else if (e.img && isAllowedToSeeEffects && !e.notApplicable && (game.user.isGM || !e.getFlag('dsk', 'hidePlayers')) && !e.getFlag('dsk', 'hideOnToken')) {
-                effects.push({ img: e.img, name: e.name });
+                visible.push(e);
             }
         }
+        const effects = DSKStatusEffects.collapseTokenEffects(visible, combatant.actor).map((effect) => ({
+            img: effect.img,
+            name: effect.name,
+        }));
         turn.effects = {
             icons: effects,
             tooltip: this._formatEffectsTooltip(effects),
