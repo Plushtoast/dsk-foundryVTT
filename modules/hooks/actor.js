@@ -90,6 +90,12 @@ export function initActorHooks() {
         if(!actor) actor = effect.parent
         if(!actor || actor.documentName != "Actor") return
 
+        if (effect.statuses?.has("inpain")) {
+            const stacks = Number(getProperty(effect, "flags.dsk.value")) || 0
+            const threshold = AdvantageRulesDSK.hasVantage(actor, _loc("dsk.LocalizedIDs.sensitiveToPain")) ? 6 : 8
+            if (stacks >= threshold) await actor.addCondition("incapacitated")
+        }
+
         const efKeys = /^system\.condition\./
                 for(let ef of (effect.system?.changes ?? effect.changes ?? [])){
                     if(efKeys.test(ef.key) && (ef.type == "add" || ef.mode == 2)){

@@ -113,10 +113,17 @@ export default class ActorDSK extends Actor {
 
   effectivePain(data) {
     let pain = data.status.inpain || 0
-    if (pain < 8)
-      pain -= AdvantageRulesDSK.vantageStep(this, _loc("dsk.LocalizedIDs.ruggedFighter"))
-    if (pain > 0)
-      pain += AdvantageRulesDSK.vantageStep(this, _loc("dsk.LocalizedIDs.sensitiveToPain"))
+    const shiftsPainByEffect = (name) => {
+      const item = this.items.find(x => ["advantage", "disadvantage"].includes(x.type) && x.name == name)
+      if (!item) return false
+      return item.effects.some(e => (e.system?.changes ?? e.changes ?? []).some(c => c.key == "system.status.inpain"))
+    }
+    const tough = _loc("dsk.LocalizedIDs.ruggedFighter")
+    const fragile = _loc("dsk.LocalizedIDs.sensitiveToPain")
+    if (pain < 8 && AdvantageRulesDSK.hasVantage(this, tough) && !shiftsPainByEffect(tough))
+      pain -= 2
+    if (pain > 0 && AdvantageRulesDSK.hasVantage(this, fragile) && !shiftsPainByEffect(fragile))
+      pain += 2
 
     pain = Math.clamp(pain, 0, 8);
     data.status.inpain = pain
