@@ -37,7 +37,7 @@
         <div class="row-section wrap skills lineheight tableOdd item{{#if (eq item.system.level 0)}} notLearned{{/if}}" data-item-id="{{item._id}}">
             <div class="col sixty withContext flexrow flexAlignCenter">
                 <div>
-                <a data-action="itemEdit" class="item-edit talentName">{{item.name}}</a> {{#if item.canAdvance}}
+                <a data-action="itemEdit" class="gTooltip item-edit talentName" data-category="item" data-id="{{item._id}}">{{item.name}}</a> {{#if item.canAdvance}}
                 <a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance refund-item"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>
                 <a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance advance-item"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a> {{/if}}
                 </div>
@@ -74,7 +74,7 @@
         <div class="row-section wrap skills lineheight tableOdd item{{#if (eq item.system.level 0)}} notLearned{{/if}}" data-item-id="{{item._id}}">
             <div class="col sixty withContext flexrow flexAlignCenter">
                 <div>
-                <a data-action="itemEdit" class="item-edit talentName">{{item.name}}</a> {{#if item.canAdvance}}
+                <a data-action="itemEdit" class="gTooltip item-edit talentName" data-category="item" data-id="{{item._id}}">{{item.name}}</a> {{#if item.canAdvance}}
                 <a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance refund-item"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>
                 <a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance advance-item"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a>{{/if}}
                 </div>

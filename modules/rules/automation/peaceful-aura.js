@@ -47,10 +47,9 @@ export default class PeacefulAuraDSK {
     }
 
     static async resist(actor, aura, errors = this.errors) {
-        const { notifications } = ui
-        const skill = actor.items?.find(item => item.type === "skill" && item.name === game.i18n.localize("dsk.LocalizedIDs.willpower"))
+        const skill = actor.items?.find(item => item.type === "skill" && item.name === _loc("dsk.LocalizedIDs.willpower"))
         if (!skill) {
-            notifications.warn(errors.noSkill)
+            ui.notifications.warn(errors.noSkill)
             return false
         }
         const setupData = await actor.setupSkill(skill, {
@@ -65,7 +64,7 @@ export default class PeacefulAuraDSK {
         setupData.testData.opposable = false
         const rolled = await actor.basicTest(setupData)
         const passed = rolled?.result?.successLevel > 0
-        if (!passed) notifications.warn(errors.stopped)
+        if (!passed) ui.notifications.warn(errors.stopped)
         return passed
     }
 }

@@ -4,7 +4,6 @@ import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "putzen",
@@ -21,7 +20,7 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
     const { actors, far } = ZielDSK.gather({ caster })
     const target = actors[0] || caster
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })

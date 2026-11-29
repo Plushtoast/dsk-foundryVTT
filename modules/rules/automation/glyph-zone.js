@@ -21,9 +21,8 @@ export default class GlyphZoneDSK {
             ok: { label: "dsk.ok" }
         })
         if (!choice) return null
-        const { notifications } = ui
         if (!this.fits(choice.length, choice.width)) {
-            notifications.warn(this.errors.area)
+            ui.notifications.warn(this.errors.area)
             return null
         }
         const length = Math.floor(Number(choice.length))
@@ -40,7 +39,7 @@ export default class GlyphZoneDSK {
             hidden: false
         }])
         if (!template) {
-            notifications.error(this.errors.template)
+            ui.notifications.error(this.errors.template)
             return null
         }
         const confirmed = await foundry.applications.api.DialogV2.wait({

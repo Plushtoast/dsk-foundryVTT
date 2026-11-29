@@ -52,7 +52,8 @@ export default class DSKSystemConfiguration {
   static async renderTooltip(item, fullTextSearch) {
     const description = this.getDescription(item, fullTextSearch)
     const langKey = `TYPES.${item.documentName}.${item.type}`
-    const type = game.i18n.has(langKey) ? _loc(langKey) : item.type
+    const localized = _loc(langKey)
+    const type = localized === langKey ? item.type : localized
     let typeDetails = ""
     if (item.documentName === "Item" && item.type) {
       const templatePath = `systems/dsk/templates/items/browse/item_${item.type}.hbs`

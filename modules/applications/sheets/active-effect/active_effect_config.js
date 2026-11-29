@@ -645,7 +645,8 @@ export default class DSKActiveEffectConfig extends foundry.applications.sheets.A
                 html.find('.advancedFunctions').html(template);
             });
         });
-        if (this.document.statuses.size && game.i18n.has(this.document.description)) {
+        const description = this.document.description;
+        if (this.document.statuses.size && description && _loc(description) !== description) {
             html.find('[data-tab="details"] .editor').replaceWith(`<p>${_loc(this.document.description)}</p>`);
         }
         const dropDown = this.dropDownMenu();

@@ -1,10 +1,10 @@
 <div class="actor-equipment-item-wrapper col item{{#if item.inventoryUsable}} is-usable{{/if}}{{#if item.toggleValue}} is-equipped{{/if}}" data-item-id="{{item._id}}" data-category="{{item.system.category}}" data-name="{{item.name}}" data-quantity="{{item.system.quantity}}">
     <div class="actor-equipment-item row-section">
         <div class="equipment-item-image col eight image {{item.enchantClass}}">
-            <div class="image" style="background-image: url('{{item.img}}')" data-action="itemEdit"></div>
+            <div class="image gTooltip" style="background-image: url('{{item.img}}')" data-action="itemEdit" data-category="item" data-id="{{item._id}}"></div>
         </div>
         <div class="col withContext equipment-item-name">
-            <a data-action="itemEdit">{{item.name}}</a>
+            <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}</a>
             <div class="inventory-item-glance">
                 {{#each item.inventoryGlance as |badge|}}
                 <span class="inventory-badge" data-tooltip="{{badge.tooltip}}"><i class="{{badge.icon}}"></i>{{badge.text}}</span>

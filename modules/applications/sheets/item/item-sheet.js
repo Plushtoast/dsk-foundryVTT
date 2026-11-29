@@ -736,7 +736,7 @@ class ItemSheetSpecies extends CareerSheet {
     async _prepareContext(options) {
         const data = await super._prepareContext(options);
         mergeObject(data, {
-            hasLocalization: game.i18n.has(`dsk.Racedescr.${this.item.name}`)
+            hasLocalization: _loc(`dsk.Racedescr.${this.item.name}`) !== `dsk.Racedescr.${this.item.name}`
         })
         return data
     }
@@ -939,7 +939,7 @@ class ItemSheetSkill extends LocalizerSheet {
             characteristics: DSK.characteristics,
             skillGroups: DSK.skillGroups,
             skillBurdens: DSK.skillBurdens,
-            hasLocalization: game.i18n.has(`dsk.SKILLdescr.${this.item.name}`),
+            hasLocalization: _loc(`dsk.SKILLdescr.${this.item.name}`) !== `dsk.SKILLdescr.${this.item.name}`,
             localizerPrefix: 'dsk.SKILLdescr.',
             StFs: DSK.StFs   
         })
@@ -973,7 +973,7 @@ class ItemSheetCombatskill extends LocalizerSheet {
             skillGroups: DSK.skillGroups,
             skillBurdens: DSK.skillBurdens,
             weapontypes: DSK.weapontypes,
-            hasLocalization: game.i18n.has(`dsk.Combatskilldescr.${this.item.name}`),
+            hasLocalization: _loc(`dsk.Combatskilldescr.${this.item.name}`) !== `dsk.Combatskilldescr.${this.item.name}`,
             localizerPrefix: 'dsk.Combatskilldescr.',
             StFs: DSK.StFs
         })

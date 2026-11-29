@@ -9,7 +9,7 @@
                         </div>
                     </div>
                     <div class="col withContext">
-                        <a data-action="itemEdit" class="item-edit {{#if item.consumable}}consume-item{{/if}}">{{item.name}}</a>
+                        <a data-action="itemEdit" class="gTooltip item-edit {{#if item.consumable}}consume-item{{/if}}" data-category="item" data-id="{{item._id}}">{{item.name}}</a>
                     </div>
                     <div class="col eight"></div>
                     {{#if (eq item.system.category 'bags')}}

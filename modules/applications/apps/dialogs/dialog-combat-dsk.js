@@ -20,6 +20,36 @@ export default class DSKCombatDialog extends DialogShared {
         },
     };
 
+    setCombatSpecTooltip(el) {
+        const dataset = el.dataset;
+        const step = Number(dataset.step) || 0;
+        const parts = [];
+        if (step > 1) parts.push(`${step} <i class="fas fa-xmark"></i>`);
+        const bonusTypes = [
+            { key: "atbonus", icon: "fas fa-hand-fist", label: "dsk.LocalizedAbilityModifiers.at" },
+            { key: "pabonus", icon: "fas fa-shield-halved", label: "dsk.LocalizedAbilityModifiers.pa" },
+            { key: "tpbonus", icon: "fas fa-heart", label: "dsk.LocalizedAbilityModifiers.tp" },
+            { key: "dmmalus", icon: "fas fa-scale-balanced", label: "dsk.LocalizedAbilityModifiers.dm" },
+        ];
+        for (const { key, icon, label } of bonusTypes) {
+            let value = 0;
+            try {
+                value = Roll.safeEval(dataset[key]) || 0;
+            } catch {
+                value = Number(dataset[key]) || 0;
+            }
+            if (!value) continue;
+            parts.push(`<i class="${icon}"></i> ${_loc(label).toUpperCase()}: ${value}`);
+        }
+        if (!parts.length) {
+            const name = el.querySelector("a")?.textContent?.trim();
+            if (!name) return;
+            parts.push(foundry.utils.escapeHTML(name));
+        }
+        const html = `<ul class="effects-tooltip plain"><li>${parts.join("</li><li>")}</li></ul>`;
+        game.tooltip.activate(el, { html });
+    }
+
     async _onRender(context, options) {
         await super._onRender(context, options);
 
@@ -27,6 +57,7 @@ export default class DSKCombatDialog extends DialogShared {
         const specAbs = html.find(".specAbs");
 
         specAbs.on('mouseenter', (ev) => {
+            this.setCombatSpecTooltip(ev.currentTarget);
             if (ev.currentTarget.getElementsByClassName("hovermenu").length == 0) {
                 let div = document.createElement("div");
                 div.classList.add("hovermenu");
@@ -72,6 +103,7 @@ export default class DSKCombatDialog extends DialogShared {
                 elem.removeClass("active");
             }
             elem.find(".step").text(DialogShared.roman[step]);
+            this.setCombatSpecTooltip(ev.currentTarget);
             this.calculateModifier();
         });
 

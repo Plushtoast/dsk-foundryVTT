@@ -1,7 +1,6 @@
 import EffectOverviewDSK from "./effect-overview.js"
 
 const { Hooks } = foundry.helpers
-const { localize, format } = game.i18n
 
 export default class EffectOverviewApp extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2) {
     static DEFAULT_OPTIONS = {
@@ -32,8 +31,7 @@ export default class EffectOverviewApp extends foundry.applications.api.Handleba
     groups = []
 
     static staticLaunch() {
-        const { notifications } = ui
-        if (!game.user?.isGM) return notifications.warn(EffectOverviewDSK.errors.gm, { localize: true })
+        if (!game.user?.isGM) return ui.notifications.warn(EffectOverviewDSK.errors.gm, { localize: true })
         const existing = foundry.applications.instances.get(this.DEFAULT_OPTIONS.id)
         if (existing) return existing.bringToTop()
         return new this().render(true)
@@ -75,17 +73,17 @@ export default class EffectOverviewApp extends foundry.applications.api.Handleba
             token.hiddenOpen = this.#openHidden.has(token.tokenId)
             token.count = this.#count(token)
             for (const effect of [...token.effects, ...token.hidden]) {
-                effect.description = effect.description ? localize(effect.description) : localize("dsk.EFFECTOVERVIEW.noDescription")
-                effect.groupLabel = effect.groupId ? format("dsk.EFFECTOVERVIEW.group", { count: effect.groupSize }) : ""
+                effect.description = effect.description ? _loc(effect.description) : _loc("dsk.EFFECTOVERVIEW.noDescription")
+                effect.groupLabel = effect.groupId ? _loc("dsk.EFFECTOVERVIEW.group", { count: effect.groupSize }) : ""
             }
         }
         return {
             tokens,
-            hint: localize("dsk.EFFECTOVERVIEW.hint"),
-            empty: localize("dsk.EFFECTOVERVIEW.empty"),
-            noneActive: localize("dsk.EFFECTOVERVIEW.noneActive"),
-            hiddenTitle: localize("dsk.EFFECTOVERVIEW.hiddenTitle"),
-            hiddenHint: localize("dsk.EFFECTOVERVIEW.hiddenHint")
+            hint: _loc("dsk.EFFECTOVERVIEW.hint"),
+            empty: _loc("dsk.EFFECTOVERVIEW.empty"),
+            noneActive: _loc("dsk.EFFECTOVERVIEW.noneActive"),
+            hiddenTitle: _loc("dsk.EFFECTOVERVIEW.hiddenTitle"),
+            hiddenHint: _loc("dsk.EFFECTOVERVIEW.hiddenHint")
         }
     }
 
@@ -104,7 +102,7 @@ export default class EffectOverviewApp extends foundry.applications.api.Handleba
                     actorName,
                     actorImg,
                     effectId: effect.id,
-                    name: effect.name || localize("dsk.EFFECTOVERVIEW.unnamed"),
+                    name: effect.name || _loc("dsk.EFFECTOVERVIEW.unnamed"),
                     icon: effect.img || "icons/svg/aura.svg",
                     createdTime: effect._stats?.createdTime || effect.duration?.startTime || 0,
                     hidden: Boolean(effect.disabled),
@@ -121,9 +119,9 @@ export default class EffectOverviewApp extends foundry.applications.api.Handleba
     #count(token) {
         const active = token.effects.length
         const hidden = token.hidden.length
-        if (hidden) return `${format("dsk.EFFECTOVERVIEW.active", { count: active })}, ${format("dsk.EFFECTOVERVIEW.hidden", { count: hidden })}`
-        if (active === 1) return localize("dsk.EFFECTOVERVIEW.effect")
-        return format("dsk.EFFECTOVERVIEW.effects", { count: active })
+        if (hidden) return `${_loc("dsk.EFFECTOVERVIEW.active", { count: active })}, ${_loc("dsk.EFFECTOVERVIEW.hidden", { count: hidden })}`
+        if (active === 1) return _loc("dsk.EFFECTOVERVIEW.effect")
+        return _loc("dsk.EFFECTOVERVIEW.effects", { count: active })
     }
 
     #effect(target) {

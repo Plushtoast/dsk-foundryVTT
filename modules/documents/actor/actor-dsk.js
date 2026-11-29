@@ -325,24 +325,48 @@ export default class ActorDSK extends Actor {
     return cardOptions;
   }
 
+  static fateDieChange(originalValue, newValue, { char = "", faces = 20 } = {}) {
+    const size = `d${Number(faces) || 20}`;
+    const type = char ? `die-${char}` : "die-damage";
+    const oldVal = foundry.utils.escapeHTML(String(originalValue));
+    const newVal = foundry.utils.escapeHTML(String(newValue));
+    const charLabel = char ? _loc(`dsk.characteristics.${char}.abbr`) : "";
+    const previous = [charLabel, _loc("dsk.CHATFATE.previousRoll")].filter(Boolean).join(" — ");
+    const next = [charLabel, _loc("dsk.CHATFATE.newRoll")].filter(Boolean).join(" — ");
+    return `<span class="dsk-die-change"><span class="${type} ${size} dsk-die-old" data-tooltip="${foundry.utils.escapeHTML(previous)}">${oldVal}</span><i class="fas fa-arrow-right"></i><span class="${type} ${size} dsk-die-new" data-tooltip="${foundry.utils.escapeHTML(next)}">${newVal}</span></span>`;
+  }
+
+  fateSchipRow(remaining, schipsource) {
+    const filled = Math.max(0, Number(remaining) || 0);
+    let max = filled;
+    let tooltip = _loc("dsk.CHATFATE.PointsRemaining");
+    if (schipsource == 0) {
+      max = Math.max(filled, Number(this.system.stats.schips.max) || 0);
+    } else {
+      const parts = String(game.settings.get("dsk", "groupschips") || "").split("/");
+      max = Math.max(filled, Number(parts[1]) || 0);
+    }
+    if (!max) return `<b>${foundry.utils.escapeHTML(tooltip)}</b>: ${filled}`;
+    const icons = Array.from({ length: max }, (_, i) =>
+      `<span class="schip tiny ${i < filled ? "fullSchip" : "emptySchip"}"></span>`
+    ).join("");
+    return `<div class="row-schips fate-schips" data-tooltip="${foundry.utils.escapeHTML(tooltip)}">${icons}</div>`;
+  }
+
   async useFateOnRoll(message, type, schipsource) {
     if (type == "isTalented" || DSKUtility.fateAvailable(this, schipsource == 1)) {
       let data = message.flags.data;
       let cardOptions = this.preparePostRollAction(message);
       let fateAvailable;
-      let schipText;
       if (schipsource == 0) {
         fateAvailable = this.system.stats.schips.value - 1;
-        schipText = "PointsRemaining";
       } else {
         fateAvailable = game.settings.get("dsk", "groupschips").split("/")[0];
-        schipText = "GroupPointsRemaining";
       }
       let infoMsg = `<h3 class="center"><b>${_loc("dsk.CHATFATE.fatepointUsed")}</b></h3>
-                  ${_loc("dsk.CHATFATE." + type, {
+                  <div class="flexrow fate-use"><div>${_loc("dsk.CHATFATE." + type, {
         character: "<b>" + this.name + "</b>",
-      })}<br>
-                  <b>${_loc(`dsk.CHATFATE.${schipText}`)}</b>: ${fateAvailable}`;
+      })}</div>${this.fateSchipRow(fateAvailable, schipsource)}</div>`;
 
       let newTestData = data.preData;
       newTestData.extra.actor = DSKUtility.getSpeaker(newTestData.extra.speaker).toObject(false);
@@ -394,16 +418,19 @@ export default class ActorDSK extends Actor {
 
               const changes = []
               for (let k of diesToReroll) {
-                changedRolls.push(
-                  `${oldDamageRoll.terms[(k - 2) * 2].results[0].result}/${newRoll.terms[ind * 2].results[0].result}`
-                );
+                const term = oldDamageRoll.terms[(k - 2) * 2];
+                changedRolls.push(ActorDSK.fateDieChange(
+                  term.results[0].result,
+                  newRoll.terms[ind * 2].results[0].result,
+                  { faces: term.faces }
+                ));
                 changes.push({ index: (k - 2) * 2, val: newRoll.terms[ind * 2].results[0].result })
                 ind += 1;
               }
               oldDamageRoll.editRollAtIndex(changes)
               newTestData.damageRoll = oldDamageRoll
 
-              infoMsg += `<br><b>${_loc("dsk.Roll")}</b>: ${changedRolls.join(", ")}`;
+              infoMsg += `<div class="dsk-die-changes">${changedRolls.join("")}</div>`;
               ChatMessage.create(DSKUtility.chatDataSetup(infoMsg));
 
               this[`${data.postData.postFunction}`]({ testData: newTestData, cardOptions }, { rerenderMessage: message });
@@ -463,21 +490,19 @@ export default class ActorDSK extends Actor {
 
               for (let k of diesToReroll) {
                 const characteristic = newTestData.source.system[`characteristic${k + 1}`];
-                const attr = characteristic ? `${_loc(`dsk.characteristics.${characteristic}.abbr`)} - ` : "";
-                changedRolls.push(
-                  `${attr}${newTestData.roll.terms[k * 2].results[0].result}/${newRoll.terms[ind * 2].results[0].result}`
-                );
-                if (isPhex)
-                  newTestData.roll.terms[k * 2].results[0].result = Math.min(
-                    newRoll.terms[ind * 2].results[0].result,
-                    newTestData.roll.terms[k * 2].results[0].result
-                  );
-                else newTestData.roll.terms[k * 2].results[0].result = newRoll.terms[ind * 2].results[0].result;
+                const term = newTestData.roll.terms[k * 2];
+                const rolled = newRoll.terms[ind * 2].results[0].result;
+                const kept = isPhex ? Math.min(rolled, term.results[0].result) : rolled;
+                changedRolls.push(ActorDSK.fateDieChange(term.results[0].result, kept, {
+                  char: characteristic || "",
+                  faces: term.faces,
+                }));
+                term.results[0].result = kept;
 
                 ind += 1;
               }
 
-              infoMsg += `<br><b>${_loc("dsk.Roll")}</b>: ${changedRolls.join(", ")}`;
+              infoMsg += `<div class="dsk-die-changes">${changedRolls.join("")}</div>`;
               ChatMessage.create(DSKUtility.chatDataSetup(infoMsg));
 
               this[`${data.postData.postFunction}`]({ testData: newTestData, cardOptions }, { rerenderMessage: message });
@@ -500,10 +525,6 @@ export default class ActorDSK extends Actor {
 
     this.resetTargetAndMessage(data, cardOptions);
 
-    infoMsg = `<h3 class="center"><b>${_loc("dsk.CHATFATE.fatepointUsed")}</b></h3>
-              ${_loc("dsk.CHATFATE.isTalented", {
-      character: "<b>" + this.name + "</b>",
-    })}<br>`;
     const html = await renderTemplate("systems/dsk/templates/dialog/isTalentedReroll-dialog.hbs", {
       testData: newTestData,
       postData: data.postData,
@@ -536,17 +557,20 @@ export default class ActorDSK extends Actor {
 
               for (let k of diesToReroll) {
                 const characteristic = newTestData.source.system[`characteristic${k + 1}`];
-                const attr = characteristic ? `${_loc(`dsk.characteristics.${characteristic}.abbr`)} - ` : "";
-                const original = newTestData.roll.terms[k * 2].results[0].result
+                const term = newTestData.roll.terms[k * 2];
+                const original = term.results[0].result
                 const rolled = newRoll.terms[ind * 2].results[0].result
                 const kept = Math.min(original, rolled)
 
-                changedRolls.push(`${attr}${original}/${kept}`);
-                newTestData.roll.terms[k * 2].results[0].result = kept;
+                changedRolls.push(ActorDSK.fateDieChange(original, kept, {
+                  char: characteristic || "",
+                  faces: term.faces,
+                }));
+                term.results[0].result = kept;
 
                 ind += 1;
               }
-              infoMsg += `<b>${_loc("dsk.Roll")}</b>: ${changedRolls.join(", ")}`;
+              infoMsg += `<div class="dsk-die-changes">${changedRolls.join("")}</div>`;
               ChatMessage.create(DSKUtility.chatDataSetup(infoMsg));
 
               this[`${data.postData.postFunction}`]({ testData: newTestData, cardOptions }, { rerenderMessage: message });

@@ -6,7 +6,6 @@ import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 import WhiteSpearDSK from "../../rules/automation/white-spear.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "weisser-speer",
@@ -25,10 +24,10 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     const spears = [...caster.items].filter(item => item.type === "meleeweapon" && item.system?.worn?.value !== false)
-    if (!spears.length) return notifications.warn(errors.empty)
+    if (!spears.length) return ui.notifications.warn(errors.empty)
     const choice = await foundry.applications.api.DialogV2.input({
         window: { title: keys.name },
         content: await MacroRender.render(keys.dialog, { speere: spears.map(item => ({ id: item.id, name: item.name })) }),
@@ -58,7 +57,7 @@ export async function run(args) {
             extra: { [WhiteSpearDSK.flag]: { bonus } }
         })
     })
-    if (!effect) return notifications.error(errors.notCreated)
+    if (!effect) return ui.notifications.error(errors.notCreated)
     return GabenUiDSK.create({
         gabenName: keys.name,
         ahne,

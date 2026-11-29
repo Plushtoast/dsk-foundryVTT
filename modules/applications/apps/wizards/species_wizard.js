@@ -58,8 +58,10 @@ export default class SpeciesWizard extends WizardDSK {
         const data = await super._prepareContext(options);
         const {anyAttributeRequirements, attributeRequirements, optionals} = await this._parseBonus(this.species.system.advantages)
         const generalToChose = anyAttributeRequirements
+        const raceKey = `dsk.Racedescr.${this.species.name}`
+        const raceText = _loc(raceKey)
         mergeObject(data, {
-            speciesDescription: game.i18n.has(`dsk.Racedescr.${this.species.name}`) ? _loc(`dsk.Racedescr.${this.species.name}`) : this.species.system.description.value,
+            speciesDescription: raceText === raceKey ? this.species.system.description.value : raceText,
             species: this.species,
             description: _loc("dsk.WIZARD.speciesdescr", { species: this.species.name }),
             title: _loc("dsk.WIZARD.addItem", { item: `${_loc("TYPES.Item.species")} ${this.species.name}` }),

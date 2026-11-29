@@ -7,7 +7,6 @@ import TokenDSK from "./token.js"
 import WesenDSK from "./wesen.js"
 import ZielDSK from "./ziel.js"
 
-const { notifications } = ui
 
 export default class GabeDSK {
     static ancestor(item) {
@@ -16,9 +15,9 @@ export default class GabeDSK {
 
     static async anwenden({ actor, item, testData, qs, keys, changes = [], statuses = [], hinweis = "", ziele, extra, extraFor, ausserhalb = [], dauer = null } = {}) {
         const caster = TokenDSK.caster({ actor, testData })
-        if (!caster) return notifications.warn(TokenDSK.errors.select)
-        if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
-        if (Array.isArray(ziele) && !ziele.length) return notifications.warn(ZielDSK.errors.none)
+        if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+        if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
+        if (Array.isArray(ziele) && !ziele.length) return ui.notifications.warn(ZielDSK.errors.none)
 
         const quality = QsDSK.ermitteln({ actor: caster, testDataObj: testData, qs })
         const casterName = TokenDSK.resolveName(caster)
@@ -29,7 +28,7 @@ export default class GabeDSK {
             await QsDSK.clearStored(caster)
             return null
         }
-        if (parsed.unknown) notifications.warn(DauerDSK.errors.unknown)
+        if (parsed.unknown) ui.notifications.warn(DauerDSK.errors.unknown)
 
         const targets = Array.isArray(ziele) ? ziele : [caster]
         const mismatched = targets.find(ziel => WesenDSK.mismatches(ziel, item))
@@ -76,7 +75,7 @@ export default class GabeDSK {
             misserfolge: [...ausserhalb, ...missed]
         })
         await QsDSK.clearStored(caster)
-        if (!ok) notifications.error(keys.failure || EffektDSK.errors.failed)
+        if (!ok) ui.notifications.error(keys.failure || EffektDSK.errors.failed)
         return applied[0] || null
     }
 

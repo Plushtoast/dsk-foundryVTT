@@ -12,7 +12,7 @@
             <div class="row-section wrap cards">
                 {{#each prepare.advantages as |item i|}}
                 <div class="item" data-item-id="{{item._id}}">
-                    <a data-action="itemEdit">{{item.name}}{{roman item.system.level item.system.max}}</a>
+                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}{{roman item.system.level item.system.max}}</a>
                 </div>
                 {{/each}}
             </div>
@@ -27,7 +27,7 @@
             <div class="row-section wrap cards">
                 {{#each prepare.disadvantages as |item i|}}
                 <div class="item" data-item-id="{{item._id}}">
-                    <a data-action="itemEdit">{{item.name}}{{roman item.system.level item.system.max}}</a>
+                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}{{roman item.system.level item.system.max}}</a>
                 </div>
                 {{/each}}
             </div>
@@ -42,7 +42,7 @@
             <div class="row-section wrap cards">
                 {{#each prepare.specAbs.general as |item i|}}
                 <div class="item" data-item-id="{{item._id}}">
-                    {{#if item.OnUseEffect}}<a data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="onUseItem"><i class="fas fa-dice-six"></i></a>{{/if}}<a data-action="itemEdit">{{item.name}}{{roman item.system.level item.system.max}}</a>
+                    {{#if item.OnUseEffect}}<a data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="onUseItem"><i class="fas fa-dice-six"></i></a>{{/if}}<a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}{{roman item.system.level item.system.max}}</a>
                 </div>
                 {{/each}}
             </div>
@@ -57,7 +57,7 @@
             <div class="row-section wrap cards">
                 {{#each prepare.specAbs.language as |item i|}}
                 <div class="item" data-item-id="{{item._id}}">
-                    {{#if item.OnUseEffect}}<a data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="onUseItem"><i class="fas fa-dice-six"></i></a>{{/if}}<a data-action="itemEdit">{{item.name}}{{roman item.system.level item.system.max}}</a>
+                    {{#if item.OnUseEffect}}<a data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect" class="onUseItem"><i class="fas fa-dice-six"></i></a>{{/if}}<a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}{{roman item.system.level item.system.max}}</a>
                 </div>
                 {{/each}}
             </div>
@@ -86,9 +86,6 @@
                 <div class="col two lineheight">
                     {{localize "dsk.LeP"}} {{#if prepare.canAdvance}}<a data-attr="LeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.LeP.refund}}" class="fas fa-minus"></i></a>
                     <a data-attr="LeP" data-action="advanceWrapper" data-fct="_advancePoints" class="advance"><i data-tooltip="{{actor.system.stats.LeP.cost}}" class="fas fa-plus"></i></a>{{/if}}
-                    <span class="buttons">
-                        <a data-char="regenerate" data-action="chRegenerate" class="ch-regenerate item" data-mod="regenerate" data-tooltip="dsk.regenerate">&nbsp;<i class="fas fa-moon"></i></a>
-                    </span>
                 </div>
                 <div class="col eight lineheight center">
                     {{actor.system.stats.LeP.current}}

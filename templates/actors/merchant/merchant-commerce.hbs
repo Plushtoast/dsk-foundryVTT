@@ -149,7 +149,7 @@
                         </div>
                     </div>
                     <div class="equipment-item-name col withContext">
-                        <a data-action="itemEdit" class="item-edit {{#if item.consumable}}consume-item{{/if}}">{{item.name}}</a>
+                        <a data-action="itemEdit" class="gTooltip item-edit {{#if item.consumable}}consume-item{{/if}}" data-category="item" data-id="{{item._id}}">{{item.name}}</a>
                     </div>
                     {{#if (or (eq ../../actor.system.merchant.merchantType "merchant") (eq ../../actor.system.merchant.merchantType "loot"))}}
                     <div class="col eight center" data-tooltip="dsk.MERCHANT.untradable">

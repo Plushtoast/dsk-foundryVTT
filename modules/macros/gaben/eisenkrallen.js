@@ -2,7 +2,6 @@ import GabeDSK from "../framework/gabe.js"
 import LinkedItemDSK from "../../rules/automation/linked-item.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "eisenkrallen",
@@ -31,10 +30,10 @@ async function clearPrevious(actor) {
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     await clearPrevious(caster)
-    const combat = game.i18n.localize("dsk.LocalizedIDs.wrestle")
+    const combat = _loc("dsk.LocalizedIDs.wrestle")
     const [weapon] = await caster.createEmbeddedDocuments("Item", [{
         name: keys.weapon,
         type: "meleeweapon",
@@ -46,7 +45,7 @@ export async function run(args) {
             worn: { value: true, wearable: true, wrongGrip: false }
         }
     }])
-    if (!weapon) return notifications.error(errors.weapon)
+    if (!weapon) return ui.notifications.error(errors.weapon)
     const effect = await GabeDSK.anwenden({
         ...args,
         keys: { ...keys, ahne: GabeDSK.ancestor(args.item), failure: errors.notCreated },

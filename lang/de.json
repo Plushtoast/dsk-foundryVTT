@@ -346,7 +346,9 @@
             "PointsRemaining": "Verbleibende Schicksalspunkte",
             "isTalented": "{character} benutzt Begabung.",
             "selectDice": "Wurf wiederholen",
-            "selectDieToReroll": "Wähle die zu wiederholenden Würfel"
+            "selectDieToReroll": "Wähle die zu wiederholenden Würfel",
+            "previousRoll": "Vorher",
+            "newRoll": "Nachher"
         },
         "CHATCONTEXT": {
             "Reroll": "Wurf wiederholen (1 Schip)",

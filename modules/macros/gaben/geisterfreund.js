@@ -5,7 +5,6 @@ import ReichweiteDSK from "../framework/reichweite.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "geisterfreund",
@@ -28,10 +27,10 @@ export function stage(start, qs) {
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
     const steps = ReichweiteDSK.steps(args.item?.system?.range)
     const { actors, far } = ZielDSK.gather({ caster, steps })
-    if (!actors.length) return notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
+    if (!actors.length) return ui.notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     const content = await MacroRender.render(keys.dialog, {})
     let last = null

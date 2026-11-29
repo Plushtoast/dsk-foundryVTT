@@ -4,7 +4,6 @@ import NurtiBowlDSK from "../../rules/automation/nurti-bowl.js"
 import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "sattigende-speise",
@@ -21,8 +20,8 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!NurtiBowlDSK.present(caster)) return notifications.warn(NurtiBowlDSK.errors.missing)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!NurtiBowlDSK.present(caster)) return ui.notifications.warn(NurtiBowlDSK.errors.missing)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     if (quality <= 0) return null
     return GabenUiDSK.create({

@@ -2,7 +2,6 @@ import ChargedStrikeDSK from "../../rules/automation/charged-strike.js"
 import GabeDSK from "../framework/gabe.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "blitzschlag",
@@ -20,9 +19,9 @@ export const name = keys.name
 
 export function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
     const weapon = ChargedStrikeDSK.markedWeapon(caster)
-    if (!weapon) return notifications.warn(errors.blade)
+    if (!weapon) return ui.notifications.warn(errors.blade)
     return GabeDSK.anwenden({
         ...args,
         keys: { ...keys, ahne: GabeDSK.ancestor(args.item), failure: errors.notCreated },

@@ -6,6 +6,7 @@ import ItemLibraryIndexLoader from "./indexLoader.js";
 import ItemLibraryListColumns from "./listColumns.js";
 import SearchDocument, { AdvancedSearchDocument } from "./searchDocument.js";
 import DSKSystemConfiguration from "./systemConfiguration.js";
+import { SheetTooltip } from "../../../helpers/ui/tooltip.js";
 const { getProperty, debounce, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -138,8 +139,9 @@ export default class DSKItemLibrary extends DefaultAppv2 {
         const category = this.systemConfiguration.categoryByType(documentName, key)
         if (!this.models[category]) this.models[category] = []
         const langKey = `TYPES.${documentName}.${key}`
+        const localized = _loc(langKey)
         this.models[category].push({
-          label: game.i18n.has(langKey) ? _loc(langKey) : key,
+          label: localized === langKey ? key : localized,
           selected: false,
           key
         })
@@ -572,18 +574,19 @@ export default class DSKItemLibrary extends DefaultAppv2 {
       el.textContent = '';
       return;
     }
-    el.textContent = game.i18n.format('dsk.Library.resultCount', { shown: counts.shown, total: counts.total });
+    el.textContent = _loc('dsk.Library.resultCount', { shown: counts.shown, total: counts.total });
   }
 
   resolveCompendiumLabel(packId) {
-    if (!packId) return game.i18n.localize('dsk.Library.worldItem');
+    if (!packId) return _loc('dsk.Library.worldItem');
     return game.packs.get(packId)?.metadata?.label || packId;
   }
 
   resolveTypeLabel(documentName, type) {
-    if (!type || type === 'JournalEntry') return game.i18n.localize('Journal');
+    if (!type || type === 'JournalEntry') return _loc('Journal');
     const langKey = `TYPES.${documentName}.${type}`;
-    return game.i18n.has(langKey) ? game.i18n.localize(langKey) : type;
+    const localized = _loc(langKey);
+    return localized === langKey ? type : localized;
   }
 
   async buildEquipmentIndex() {
@@ -989,14 +992,7 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     if (!item) return
     if (item.documentName == "JournalEntry") return
 
-    let tooltip = await item.toEmbed({}, { skipHeader: true })
-
-    if (!tooltip) tooltip = await this.systemConfiguration.renderTooltip(item)
-
-    game.tooltip.activate(ev.currentTarget, {
-      html: tooltip,
-      cssClass: 'itemLibraryTooltip',
-    })
+    await SheetTooltip.showItem(ev.currentTarget, item)
   }
 
   _infiniteScroll(ev, source) {

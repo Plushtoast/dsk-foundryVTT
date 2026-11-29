@@ -3,7 +3,6 @@ import GabeDSK from "../framework/gabe.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "aphasmas-tanz",
@@ -27,11 +26,11 @@ function wornVeil(actor) {
 
 export function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!wornVeil(caster)) return notifications.warn(errors.veil)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!wornVeil(caster)) return ui.notifications.warn(errors.veil)
     const { actors } = ZielDSK.gather({ caster, steps: null })
     const audience = actors.filter(actor => actor.uuid !== caster.uuid && actor.id !== caster.id)
-    if (!audience.length) return notifications.warn(ZielDSK.errors.none)
+    if (!audience.length) return ui.notifications.warn(ZielDSK.errors.none)
     return GabeDSK.anwenden({
         ...args,
         keys: { ...keys, ahne: GabeDSK.ancestor(args.item), failure: errors.notCreated },

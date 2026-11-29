@@ -16,6 +16,7 @@ import { itemFromDrop } from "../../../helpers/ui/view_helper.js";
 import { AppV2Mixin } from "./mixins/appv2_mixin.js";
 import OnUseEffect from "../../../rules/automation/onUseEffects.js";
 import InventorySheet from "../../../documents/actor/concerns/inventory-sheet.js";
+import { SheetTooltip } from "../../../helpers/ui/tooltip.js";
 const { mergeObject, getProperty, duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 const { TextEditor, SearchFilter, ContextMenu } = foundry.applications.ux;
@@ -787,6 +788,7 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
     }
 
     _tearDown(options) {
+        SheetTooltip.release();
         super._tearDown(options);
         this.#talentSearch?.unbind();
         this.#gearSearch?.unbind();
@@ -795,6 +797,7 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
 
     async _onRender(context, options) {
         await super._onRender(context, options);
+        SheetTooltip.bind(this.element, () => this.actor);
         const html = $(this.element);
 
         // Status effect menu

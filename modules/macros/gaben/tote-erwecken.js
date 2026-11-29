@@ -6,7 +6,6 @@ import RaisedDeadDSK from "../../rules/automation/raised-dead.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "tote-erwecken",
@@ -24,8 +23,8 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     if (quality <= 0) return null
     const fallen = []
@@ -53,7 +52,7 @@ export async function run(args) {
         if (token.combatant) await token.combatant.update({ defeated: false })
         raised.push({ name, rolle: keys.rolle })
     }
-    if (!raised.length) return notifications.warn(missed.length ? TokenDSK.errors.forbidden : errors.none)
+    if (!raised.length) return ui.notifications.warn(missed.length ? TokenDSK.errors.forbidden : errors.none)
     const ahne = GabeDSK.ancestor(args.item)
     const beschreibung = String(args.item?.system?.effect || "").trim()
     const effect = await EffektDSK.apply({
@@ -67,7 +66,7 @@ export async function run(args) {
         changes: [{ key: "system.stats.AeP.gearmodifier", type: "add", value: String(-raised.length) }],
         flags: EffektDSK.pack({ caster: caster.uuid })
     })
-    if (!effect) return notifications.error(errors.notCreated)
+    if (!effect) return ui.notifications.error(errors.notCreated)
     return GabenUiDSK.create({
         gabenName: keys.name,
         ahne,

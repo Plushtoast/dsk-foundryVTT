@@ -4,7 +4,6 @@ import ReichweiteDSK from "../framework/reichweite.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "ruf-der-mutter",
@@ -21,7 +20,7 @@ export const name = keys.name
 
 export function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     const origin = TokenDSK.find(caster)
     const chosen = []
@@ -31,7 +30,7 @@ export function run(args) {
         if (chosen.length < Math.max(0, quality)) chosen.push(token)
         else overflow.push({ name: token.document?.name || token.name || TokenDSK.unknown })
     }
-    if (!chosen.length) return notifications.warn(ZielDSK.errors.none)
+    if (!chosen.length) return ui.notifications.warn(ZielDSK.errors.none)
     const from = origin?.center || origin
     const lines = chosen.map(token => {
         const to = token.center || token

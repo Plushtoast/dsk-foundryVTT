@@ -2,7 +2,7 @@
     <div class="row-section">
         <div class="col sixty" style="max-width:60%">
             {{> systems/dsk/templates/dialog/default-combat-dialog.hbs}} 
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.ABBR.VW"}}</label>
                 <input class="quantity-click" type="number" name="vw" value="{{vw}}" />
             </div>
@@ -22,7 +22,7 @@
             </div>
 
             {{/if}} 
-            <div class="form-group">
+            <div class="form-group compact-field">
                 <label>{{defenseCountString}}</label>
                 <input class="quantity-click" type="number" name="defenseCount" value="{{defenseCount}}" />
             </div>
@@ -41,52 +41,52 @@
                 <label>{{localize "dsk.doubleAttack"}} (-3)</label>
                 <input type="checkbox" id="doubleAttack" name="doubleAttack" value="1">
             </div>
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.opposingWeaponSize"}}</label>
                 <select name="weaponsize">
                     {{selectOptions weaponSizes selected=targetWeaponSize localize=true}}
                 </select>
             </div>
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.sizeCategory"}}</label>
                 <select name="size">
                     {{selectOptions meleeSizeOptions selected=targetSize localize=true}}
                 </select>
             </div>
             {{/if}} {{#if rangeOptions}}
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.distance"}}</label>
                 <select name="distance">
                     {{selectOptions rangeOptions selected=rangeDistance localize=true}}
                 </select>
             </div>
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.sizeCategory"}}</label>
                 <select name="size">
                     {{selectOptions sizeOptions selected=targetSize localize=true}}
                 </select>
             </div>
 
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.aim"}}</label>
                 <select name="aim">
                     {{selectOptions aimOptions selected="0" localize=true}}
                 </select>
             </div>
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.target"}}</label>
                 <select name="targetMovement">
                     {{selectOptions targetMovementOptions selected="0" localize=true}}
                 </select>
             </div>
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.shooter"}}</label>
                 <select name="shooterMovement">
                     {{selectOptions shooterMovementOptions selected="0" localize=true}}
                 </select>
             </div>
 
-            <div class="form-group custom-select">
+            <div class="form-group custom-select compact-field">
                 <label>{{localize "dsk.mount"}}</label>
                 <select name="mountedOptions">
                     {{selectOptions mountedOptions selected="0" inverted=true}}
@@ -116,7 +116,7 @@
 
                 {{else}} {{#each combatSpecAbs as |item i|}}
                 <div class="row-section specAbs" data-actor="{{item.actor}}" data-category="{{item.category.id}}" data-id="{{item.id}}" data-step="0" data-max-step="{{item.steps}}" data-dmmalus="{{item.dmmalus}}" data-atbonus="{{item.atbonus}}" data-tpbonus="{{item.tpbonus}}"
-                    data-pabonus="{{item.pabonus}}" data-tooltip="{{item.label}}">
+                    data-pabonus="{{item.pabonus}}">
                     <div class="specImg col ten {{item.category.css}}" data-tooltip="{{item.category.name}}">
                     </div>
                     <div class="col ninety">

@@ -1002,6 +1002,183 @@ select[multiple] option {
   background-repeat: no-repeat;
 }
 
+@keyframes dsk-die-tumble {
+  0% {
+    transform: none;
+  }
+
+  40% {
+    transform: translateY(-2px) rotate(-12deg) scale(1.08);
+  }
+
+  75% {
+    transform: translateY(-1px) rotate(4deg) scale(1.06);
+  }
+
+  100% {
+    transform: translateY(-1px) rotate(0deg) scale(1.06);
+  }
+}
+
+@keyframes dsk-die-shimmer {
+  0% {
+    background-position: 120% 0;
+    opacity: 1;
+  }
+
+  100% {
+    background-position: -40% 0;
+    opacity: 0;
+  }
+}
+
+.dsk {
+  [data-action]:hover > .d20:not([class*="icon-"]),
+  a.d20[data-action]:hover {
+    position: relative;
+    animation: dsk-die-tumble 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    filter: drop-shadow(0 0 2px rgba(230, 201, 139, 0.75));
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, rgba(255, 250, 235, 0.55) 50%, transparent 62%) no-repeat;
+      background-size: 260% 100%;
+      mask: url("../../icons/dice/d20.svg") center / contain no-repeat;
+      animation: dsk-die-shimmer 0.75s ease-out both;
+    }
+  }
+
+  [data-action]:hover > .d20:nth-child(2) {
+    animation-delay: 0.06s;
+
+    &::before {
+      animation-delay: 0.06s;
+    }
+  }
+
+  [data-action="chValue"]:hover > .d20,
+  a.d6[data-action]:hover {
+    animation: dsk-die-tumble 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    filter: drop-shadow(0 0 2px rgba(230, 201, 139, 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsk .d20,
+  .dsk .d6 {
+    animation: none;
+  }
+}
+
+.dsk .combat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 2px 6px;
+
+  .combat-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    margin: 0;
+    padding: 1px 8px;
+    line-height: 22px;
+    color: #333029;
+    background: rgba(188, 136, 111, 0.28);
+    border: 1px solid #615757;
+    border-radius: 5px;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(188, 136, 111, 0.55);
+    }
+  }
+}
+
+.standard-form .form-group.compact-field {
+  flex-wrap: nowrap;
+
+  > label {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  > input {
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+    min-width: 0;
+    text-align: center;
+  }
+
+  > select {
+    flex: 0 0 8.5rem;
+    width: 8.5rem;
+    min-width: 0;
+  }
+}
+
+.effects-tooltip.plain {
+  margin: 0;
+  padding-left: 1.2rem;
+  text-align: left;
+
+  i {
+    width: 1.1em;
+    margin-right: 0.25em;
+    text-align: center;
+  }
+}
+
+.dsk-die-changes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.dsk-die-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+
+  .d20,
+  .d6,
+  .d2,
+  .d3 {
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 11px;
+  }
+
+  .dsk-die-old {
+    opacity: 0.45;
+  }
+
+  > i {
+    font-size: 0.7em;
+    opacity: 0.7;
+  }
+}
+
+.fate-use {
+  align-items: center;
+  gap: 8px;
+}
+
+.fate-schips {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  margin: 0;
+}
+
 .skills .d20 {
   width: 22px;
   height: 22px;
@@ -2574,6 +2751,57 @@ input[type="search"] {
   border-right-width: 1px;
 }
 
+.flexrow.regenContainer {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.regenContainer {
+  .healthbar {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  button {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 22px;
+    font-size: 12px;
+    border: 1px solid #615757;
+    border-left: 0;
+    border-radius: 0;
+    background: #4e46468a;
+    color: #efe2c8;
+    box-shadow: inset 0 0 10px #ffffff;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: #7a6454;
+      color: #fff;
+    }
+  }
+
+  .soloBar {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right-width: 0;
+  }
+
+  &:has(.soloBar) button {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+}
+
+.regenContainer + .col .healthbar.barRight {
+  border-left: 0;
+}
+
 .barLabel {
   height: 22px;
   padding: 1px;
@@ -2624,16 +2852,38 @@ input[type="search"] {
 }
 
 .itemLibraryTooltip {
+  --dsk-tooltip-bg: linear-gradient(180deg, #251a12 0%, #1b1410 100%);
+  --dsk-tooltip-color: #efe2c8;
+  --dsk-tooltip-heading: #e6c98b;
+  --dsk-tooltip-title: #4a3020;
+  --dsk-tooltip-header: linear-gradient(180deg, #eadfce 0%, #d8c5ae 100%);
+  --dsk-tooltip-border: #8a7058;
   text-align: left;
-  padding: 0.4rem;
-  background: linear-gradient(180deg, #251a12 0%, #1b1410 100%);
-  color: #efe2c8;
-  border: 2px solid #7a5a3a;
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px #3b2a1a inset, 0 6px 18px rgba(0, 0, 0, 0.45);
+  padding: 6px 10px;
+  background: var(--dsk-tooltip-bg);
+  color: var(--dsk-tooltip-color);
+  border: 1px solid var(--dsk-tooltip-border);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(239, 226, 200, 0.08), 0 10px 28px rgba(0, 0, 0, 0.6);
   font-family: var(--normalFont);
-  max-height: 500px;
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 380px;
+  max-height: 520px;
   overflow: hidden;
+  pointer-events: none;
+
+  .itemTooltip > h1:first-child {
+    margin: -6px -10px 8px;
+    padding: 7px 10px 6px;
+    background: var(--dsk-tooltip-header);
+    border-bottom: 1px solid var(--dsk-tooltip-border);
+    color: var(--dsk-tooltip-title);
+    font-size: 16px;
+    line-height: 1.15;
+    text-align: left;
+    text-shadow: none;
+  }
 
   .itemLibraryTooltip-content {
     position: relative;
@@ -2681,6 +2931,13 @@ input[type="search"] {
     font-size: 16px;
   }
 
+  .itemTooltip > h1:first-child {
+    margin: -6px -10px 8px;
+    text-align: left;
+    text-shadow: none;
+    color: var(--dsk-tooltip-title);
+  }
+
   h2 {
     font-size: 12px;
     color: #d8c29a;
@@ -2696,10 +2953,10 @@ input[type="search"] {
   }
 
   .table-title {
-    background: none;
-    color: #e6c98b;
+    background: rgba(188, 136, 111, 0.28);
+    color: var(--dsk-tooltip-heading);
     font-weight: bold;
-    text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+    text-shadow: none;
   }
 
   .tooltip-row {

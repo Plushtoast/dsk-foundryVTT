@@ -3,7 +3,6 @@ import MacroRender from "../framework/render.js"
 import SichtDSK from "../framework/sicht.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "farbenspiel",
@@ -26,8 +25,8 @@ export const name = keys.name
 
 export async function run({ actor, item, testData, qs }) {
     const caster = TokenDSK.caster({ actor, testData })
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     const choice = await foundry.applications.api.DialogV2.input({
         window: { title: keys.name },
         content: await MacroRender.render(keys.dialog, { farbe: keys.farbe }),
@@ -35,7 +34,7 @@ export async function run({ actor, item, testData, qs }) {
     })
     if (!choice?.farbe) return
     const teile = choice.umfang === "teile"
-    if (teile) notifications.warn(errors.partial)
+    if (teile) ui.notifications.warn(errors.partial)
     return GabeDSK.anwenden({
         actor,
         item,

@@ -83,6 +83,6 @@ export default class MeleeweaponData extends ItemDataModel.mixin(
    * Check if weapon is a shield
    */
   get isShield() {
-    return this.combatskill === game.i18n?.localize('dsk.LocalizedIDs.Shields');
+    return this.combatskill === _loc('dsk.LocalizedIDs.Shields');
   }
 }

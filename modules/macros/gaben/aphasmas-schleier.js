@@ -6,7 +6,6 @@ import MacroRender from "../framework/render.js"
 import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "aphasmas-schleier",
@@ -28,10 +27,10 @@ export const veil = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     const schleier = [...caster.items].filter(item => keys.gear.includes(item.type))
-    if (!schleier.length) return notifications.warn(errors.empty)
+    if (!schleier.length) return ui.notifications.warn(errors.empty)
     const choice = await foundry.applications.api.DialogV2.input({
         window: { title: keys.name },
         content: await MacroRender.render(keys.dialog, { schleier: schleier.map(item => ({ id: item.id, name: item.name })) }),
@@ -47,7 +46,7 @@ export async function run(args) {
         const stale = [...gear.effects].filter(effect => effect.name === keys.name)
         if (stale.length) await gear.deleteEmbeddedDocuments("ActiveEffect", stale.map(effect => effect.id))
     }
-    notifications.warn(errors.dance)
+    ui.notifications.warn(errors.dance)
     const beschreibung = String(args.item?.system?.effect || "").trim()
     const ahne = GabeDSK.ancestor(args.item)
     const effect = await EffektDSK.apply({
@@ -62,7 +61,7 @@ export async function run(args) {
         duration: parsed.duration,
         flags: EffektDSK.pack({ caster: caster.uuid })
     })
-    if (!effect) return notifications.error(errors.notCreated)
+    if (!effect) return ui.notifications.error(errors.notCreated)
     return GabenUiDSK.create({
         gabenName: keys.name,
         ahne,

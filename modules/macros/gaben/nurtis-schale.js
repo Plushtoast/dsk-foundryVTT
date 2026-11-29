@@ -6,7 +6,6 @@ import NurtiBowlDSK from "../../rules/automation/nurti-bowl.js"
 import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "nurtis-schale",
@@ -25,10 +24,10 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!TokenDSK.canControl(caster)) return notifications.warn(TokenDSK.errors.forbidden)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!TokenDSK.canControl(caster)) return ui.notifications.warn(TokenDSK.errors.forbidden)
     const bowls = [...caster.items].filter(item => item.type === "equipment")
-    if (!bowls.length) return notifications.warn(errors.empty)
+    if (!bowls.length) return ui.notifications.warn(errors.empty)
     const choice = await foundry.applications.api.DialogV2.input({
         window: { title: keys.name },
         content: await MacroRender.render(keys.dialog, { schalen: bowls.map(item => ({ id: item.id, name: item.name })) }),
@@ -57,7 +56,7 @@ export async function run(args) {
         changes: EffektDSK.buildChanges([NurtiBowlDSK.skill], "system.skillModifiers.FW", ease, quality),
         flags: EffektDSK.pack({ caster: caster.uuid })
     })
-    if (!effect) return notifications.error(errors.notCreated)
+    if (!effect) return ui.notifications.error(errors.notCreated)
     return GabenUiDSK.create({
         gabenName: keys.name,
         ahne,

@@ -3,7 +3,6 @@ import DSKUtility from "../../helpers/utility-dsk.js"
 import SturzDSK from "../../macros/framework/sturz.js"
 
 const { renderTemplate } = foundry.applications.handlebars
-const { notifications } = ui
 
 export default class FallingDamageDSK {
     static key = "system.fallingHeightReduction"
@@ -55,7 +54,7 @@ export default class FallingDamageDSK {
         const message = game.messages.get(event.currentTarget.closest(".message")?.dataset.messageId)
         if (!message || message.getFlag("dsk", "fallingApplied")) return
         const actor = DSKUtility.getSpeaker(message.speaker)
-        if (!actor?.isOwner) return notifications.error("dsk.DSKError.DamagePermission", { localize: true })
+        if (!actor?.isOwner) return ui.notifications.error("dsk.DSKError.DamagePermission", { localize: true })
         const amount = Number(message.getFlag("dsk", "fallingDamage")) || 0
         await actor.applyDamage(amount)
         await message.setFlag("dsk", "fallingApplied", true)
@@ -65,11 +64,11 @@ export default class FallingDamageDSK {
     }
 
     static async #probe(actor, tokenId) {
-        const skill = actor.items.find(item => item.type === "skill" && item.name === game.i18n.localize("dsk.LocalizedIDs.bodyControl"))
+        const skill = actor.items.find(item => item.type === "skill" && item.name === _loc("dsk.LocalizedIDs.bodyControl"))
         if (!skill) return 0
         let setupData
         try {
-            setupData = await actor.setupSkill(skill, { subtitle: ` (${game.i18n.localize("dsk.fallingDamage")})` }, tokenId)
+            setupData = await actor.setupSkill(skill, { subtitle: ` (${_loc("dsk.fallingDamage")})` }, tokenId)
         } catch {
             return null
         }

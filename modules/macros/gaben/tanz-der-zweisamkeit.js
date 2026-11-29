@@ -5,7 +5,6 @@ import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "tanz-der-zweisamkeit",
@@ -24,11 +23,11 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!BladeDanceDSK.wearing(caster, veil)) return notifications.warn(errors.veil)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!BladeDanceDSK.wearing(caster, veil)) return ui.notifications.warn(errors.veil)
     const { actors, far } = ZielDSK.gather({ caster })
     const partner = actors.find(actor => actor.uuid !== caster.uuid)
-    if (!partner) return notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
+    if (!partner) return ui.notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     if (quality <= 0) return null
     const yes = await foundry.applications.api.DialogV2.wait({

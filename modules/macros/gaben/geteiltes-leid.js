@@ -4,7 +4,6 @@ import SharedPainDSK from "../../rules/automation/shared-pain.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "geteiltes-leid",
@@ -21,11 +20,11 @@ export const name = keys.name
 
 export function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
     const steps = ReichweiteDSK.steps(args.item?.system?.range)
     const { actors, far } = ZielDSK.gather({ caster, steps })
     const target = actors.find(actor => actor.uuid !== caster.uuid)
-    if (!target) return notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
+    if (!target) return ui.notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
     return GabeDSK.anwenden({
         ...args,
         keys: { ...keys, ahne: GabeDSK.ancestor(args.item), failure: errors.notCreated },

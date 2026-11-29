@@ -5,7 +5,6 @@ import QsDSK from "../framework/qs.js"
 import TokenDSK from "../framework/token.js"
 import ZielDSK from "../framework/ziel.js"
 
-const { notifications } = ui
 
 const keys = {
     id: "milch-der-reinigung",
@@ -22,11 +21,11 @@ export const name = keys.name
 
 export async function run(args) {
     const caster = TokenDSK.caster(args)
-    if (!caster) return notifications.warn(TokenDSK.errors.select)
-    if (!NurtiBowlDSK.present(caster)) return notifications.warn(NurtiBowlDSK.errors.missing)
+    if (!caster) return ui.notifications.warn(TokenDSK.errors.select)
+    if (!NurtiBowlDSK.present(caster)) return ui.notifications.warn(NurtiBowlDSK.errors.missing)
     const { actors, far } = ZielDSK.gather({ caster })
     const target = actors[0]
-    if (!target) return notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
+    if (!target) return ui.notifications.warn(far.length ? ZielDSK.errors.range : ZielDSK.errors.none)
     const quality = QsDSK.ermitteln({ actor: caster, testDataObj: args.testData, qs: args.qs })
     if (quality <= 0) return null
     return GabenUiDSK.create({

@@ -4,7 +4,7 @@
             <div class="col ten center lineheight" data-tooltip="dsk.LeP">
                 {{localize 'dsk.CHARAbbrev.LeP'}}
             </div>
-            <div class="col {{#if prepare.magic.hasSpells}}fourty{{else}}ninety{{/if}}">
+            <div class="col flexrow regenContainer {{#if prepare.magic.hasSpells}}fourty{{else}}ninety{{/if}}">
                 <div class="healthbar barLeft{{#if prepare.magic.hasSpells}}{{else}} soloBar{{/if}}"
                     data-tooltip="dsk.LeP">
 
@@ -17,6 +17,7 @@
                         <span data-tooltip="dsk.ABBR.max">{{actor.system.stats.LeP.max}}</span>
                     </div>
                 </div>
+                <button type="button" data-char="regenerate" data-action="chRegenerate" class="fas fa-moon icon" data-mod="regenerate" data-tooltip="dsk.regenerate"></button>
             </div>
             {{#if prepare.magic.hasSpells}}
             <div class="col fourty">
