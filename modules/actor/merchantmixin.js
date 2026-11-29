@@ -16,6 +16,7 @@ export const MerchantSheetMixin = (superclass) => {
 
     return class extends superclass {
         static merchantDefaultTypes = new Set(['merchant', 'loot', 'epic']);
+        static tradeFriendTypes = new Set(["character", "npc", "creature"]);
 
         static DEFAULT_OPTIONS = {
             classes: ['merchant-sheet'],
@@ -46,7 +47,6 @@ export const MerchantSheetMixin = (superclass) => {
                 removeOtherTradeFriend: this._removeOtherTradeFriend,
                 toggleTradeLock: this._toggleTradeLock,
                 itemExternalEdit: this._itemExternalEdit,
-                tradeWrapper: this._tradeWrapper,
                 changeAmountAllItems: { handler: this.changeAmountAllItems, buttons: [0, 2] },
             },
             majorButtons: [
@@ -238,23 +238,25 @@ export const MerchantSheetMixin = (superclass) => {
 
     static _itemExternalEdit(ev, target) {
         ev.preventDefault();
-        let itemId = this._getItemId(ev);
-        const item = this.getTradeFriend().items.get(itemId);
-        item.sheet.render(true);
+        const itemId = this._getItemId(target);
+        const item = this.getTradeFriend()?.items.get(itemId);
+        item?.sheet.render(true);
     }
 
     static _toggleTradeLock(ev, target) {
-        const itemId = this._getItemId(ev);
+        const itemId = this._getItemId(target);
         const item = this.actor.items.get(itemId);
+        if (!item) return;
         this.actor.updateEmbeddedDocuments("Item", [{ _id: item.id, "system.tradeLocked": !item.system.tradeLocked }]);
     }
 
     static _tradeWrapper(ev, target) {
         const dataset = { ...target.dataset };
-        dataset.itemId = this._getItemId(ev);
+        dataset.itemId = this._getItemId(target);
         dataset.amount = ev.ctrlKey ? 10 : 1;
         const action = target.dataset.fct;
-        if (action && typeof this[action] === "function") this[action](dataset);
+        if (!dataset.itemId || !action || typeof this[action] !== "function") return;
+        this[action](dataset);
     }
 
     static _changeAmountAllItems(ev, target) {
@@ -320,12 +322,18 @@ export const MerchantSheetMixin = (superclass) => {
     }
 
     async buyItem(dataset) {
+        const tradeFriend = this.getTradeFriend();
+        if (!tradeFriend) return ui.notifications.error("dsk.DSKError.noProperActor", { localize: true });
+
         DSKSoundEffect.playMoneySound();
-        await this.transferItem(this.actor, this.getTradeFriend(), dataset, true)
+        await this.transferItem(this.actor, tradeFriend, dataset, true);
     }
     async sellItem(dataset) {
+        const tradeFriend = this.getTradeFriend();
+        if (!tradeFriend) return ui.notifications.error("dsk.DSKError.noProperActor", { localize: true });
+
         DSKSoundEffect.playMoneySound();
-        await this.transferItem(this.getTradeFriend(), this.actor, dataset, false)
+        await this.transferItem(tradeFriend, this.actor, dataset, false);
     }
 
     async randomGoods(ev) {
@@ -442,9 +450,14 @@ export const MerchantSheetMixin = (superclass) => {
             amount = data?.amount || 1
         }
 
+        if (!source || !target || !itemId) return;
+        if (!game.user.isGM && !game.users.activeGM) {
+            return ui.notifications.warn("dsk.DSKError.requiresGM", { localize: true });
+        }
+
         if (game.user.isGM) {
             await this.constructor.finishTransaction(source, target, price, itemId, buy, amount)
-        } else if (this.constructor.noNeedToPay(target, source, price) || DSKPayment.canPay(target, price, true)) {
+        } else if (this.constructor.noNeedToPay(target, source, price) || DSKPayment.canPay(target, price, true).success) {
             game.socket.emit("system.dsk", {
                 type: "trade",
                 payload: {
@@ -590,6 +603,7 @@ export const MerchantSheetMixin = (superclass) => {
             let res = target.items.find(i => ItemDSK.areEquals(item, i));
             item.system.quantity = amount
             if (!res) {
+                delete item._id
                 await target.createEmbeddedDocuments("Item", [item]);
             } else {
                 await ItemDSK.stackItems(res, item, target)
@@ -597,8 +611,19 @@ export const MerchantSheetMixin = (superclass) => {
         }
     }
 
+    /** Same document, or a world actor and its own token. Two unlinked tokens of one actor may still trade. */
+    static isOwnTradeParty(merchant, actor) {
+        if (!merchant || !actor) return false;
+        if (actor.uuid === merchant.uuid) return true;
+        return actor.id === merchant.id && (!actor.isToken || !merchant.isToken);
+    }
+
     getTradeFriend() {
-        return this.otherTradeFriend || game.user.character
+        const controlledActor = canvas?.tokens?.controlled?.length === 1 ? canvas.tokens.controlled[0].actor : undefined;
+        return [this.otherTradeFriend, game.user.character, controlledActor].find((actor) =>
+            this.constructor.tradeFriendTypes.has(actor?.type)
+            && !this.constructor.isOwnTradeParty(this.actor, actor)
+        );
     }
 
     async _manageDragItems(item, typeClass) {
@@ -628,10 +653,11 @@ export const MerchantSheetMixin = (superclass) => {
 
     setTradeFriend(otherTradeFriend) {
         const newTradeFriend = game.actors.get(otherTradeFriend._id)
-        if (newTradeFriend.isOwner) {
-            this.otherTradeFriend = newTradeFriend
-            this.render(true)
-        }
+        if (!newTradeFriend?.isOwner) return;
+        if (!this.constructor.tradeFriendTypes.has(newTradeFriend.type)) return;
+        if (this.constructor.isOwnTradeParty(this.actor, newTradeFriend)) return;
+        this.otherTradeFriend = newTradeFriend
+        this.render(true)
     }
 
     async render(options = {}, _options = {}) {

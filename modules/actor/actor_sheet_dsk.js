@@ -577,7 +577,8 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
     }
 
     _getItemId(target) {
-        return $(target).parents(".item").attr("data-item-id");
+        const el = target?.nodeType ? target : target?.target;
+        return el?.closest?.("[data-item-id]")?.dataset?.itemId;
     }
 
     _saveSearchFields() {
