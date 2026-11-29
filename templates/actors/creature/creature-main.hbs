@@ -7,6 +7,7 @@
             <div class="advantages row-section">
                 <div class="col header-label lineheight">
                     <b>{{localize "TYPES.Item.advantage"}}</b>
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.advantage"></button>
                 </div>
             </div>
             <div class="row-section wrap cards">
@@ -22,6 +23,7 @@
             <div class="disadvantages row-section">
                 <div class="col header-label lineheight">
                     <b>{{localize "TYPES.Item.disadvantage"}}</b>
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.disadvantage"></button>
                 </div>
             </div>
             <div class="row-section wrap cards">
@@ -37,6 +39,7 @@
             <div class="generalSpecialAbilities row-section">
                 <div class="col header-label lineheight">
                     <b>{{localize "dsk.SPECIALABILITYNAMES.general"}}</b>
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.general"></button>
                 </div>
             </div>
             <div class="row-section wrap cards">
@@ -52,6 +55,7 @@
             <div class="generalSpecialAbilities row-section">
                 <div class="col header-label lineheight">
                     <b>{{localize "dsk.SPECIALABILITYCATEGORIES.language"}}</b>
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.language"></button>
                 </div>
             </div>
             <div class="row-section wrap cards">
@@ -92,7 +96,7 @@
                 <div class="col eight very-small center" data-tooltip="dsk.Modifiers">
                     {{localize "dsk.ABBR.modifiers"}}
                 </div>
-                <div class="col eight very-small center" data-tooltip="dsk.Advances">
+                <div class="col advance-col very-small center" data-tooltip="dsk.Advances">
                     {{localize "dsk.ABBR.advances"}}
                 </div>
                 <div class="col eight very-small center" data-tooltip="dsk.ABBR.max">
@@ -101,8 +105,7 @@
             </div>
             <div class="derivedAttrs row-section">
                 <div class="col two lineheight">
-                    {{localize "dsk.LeP"}} {{#if prepare.canAdvance}}<a data-attr="LeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.LeP.refund}}" class="fas fa-minus"></i></a>
-                    <a data-attr="LeP" data-action="advanceWrapper" data-fct="_advancePoints" class="advance"><i data-tooltip="{{actor.system.stats.LeP.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    {{localize "dsk.LeP"}}
                 </div>
                 <div class="col eight lineheight center">
                     {{formInput systemFields.stats.fields.LeP.fields.initial value=actor.system.stats.LeP.initial}}
@@ -110,8 +113,12 @@
                 <div class="col eight center">
                     {{formInput systemFields.stats.fields.LeP.fields.modifier value=actor.system.stats.LeP.modifier}}
                 </div>
-                <div class="col eight center">
-                    {{formInput systemFields.stats.fields.LeP.fields.advances value=actor.system.stats.LeP.advances}}
+                <div class="col advance-col center">
+                    <div class="dsk-stepper dsk-stepper-field">
+                        {{#if prepare.canAdvance}}<a data-attr="LeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.LeP.refund}}" class="fas fa-minus"></i></a>{{/if}}
+                        {{formInput systemFields.stats.fields.LeP.fields.advances value=actor.system.stats.LeP.advances}}
+                        {{#if prepare.canAdvance}}<a data-attr="LeP" data-action="advanceWrapper" data-fct="_advancePoints" class="advance"><i data-tooltip="{{actor.system.stats.LeP.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    </div>
                 </div>
                 <div class="col eight lineheight center">
                     {{actor.system.stats.LeP.max}}
@@ -139,8 +146,7 @@
             {{#if prepare.magic.hasSpells}}
             <div class="derivedAttrs row-section">
                 <div class="col two lineheight">
-                    {{localize "dsk.AeP"}} {{#if prepare.canAdvance}}<a data-attr="AeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.AeP.refund}}" class="fas fa-minus"></i></a>
-                    <a data-attr="AeP" data-action="advanceWrapper" data-fct="_advancePoints" class="advance"><i data-tooltip="{{actor.system.stats.AeP.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    {{localize "dsk.AeP"}}
                 </div>
                 <div class="col eight lineheight center">
                     {{formInput systemFields.stats.fields.AeP.fields.initial value=actor.system.stats.AeP.initial}}
@@ -148,8 +154,12 @@
                 <div class="col eight center">
                     {{formInput systemFields.stats.fields.AeP.fields.modifier value=actor.system.stats.AeP.modifier}}
                 </div>
-                <div class="col eight center">
-                    {{formInput systemFields.stats.fields.AeP.fields.advances value=actor.system.stats.AeP.advances}}
+                <div class="col advance-col center">
+                    <div class="dsk-stepper dsk-stepper-field">
+                        {{#if prepare.canAdvance}}<a data-attr="AeP" data-action="advanceWrapper" data-fct="_refundPointsAdvance" class="advance"><i data-tooltip="{{actor.system.stats.AeP.refund}}" class="fas fa-minus"></i></a>{{/if}}
+                        {{formInput systemFields.stats.fields.AeP.fields.advances value=actor.system.stats.AeP.advances}}
+                        {{#if prepare.canAdvance}}<a data-attr="AeP" data-action="advanceWrapper" data-fct="_advancePoints" class="advance"><i data-tooltip="{{actor.system.stats.AeP.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    </div>
                 </div>
                 <div class="col eight lineheight center">
                     {{actor.system.stats.AeP.max}}

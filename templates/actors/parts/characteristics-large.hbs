@@ -5,8 +5,7 @@
             {{#each actor.system.characteristics as |ch c|}}
             <div data-tooltip="{{concat 'dsk.characteristics.' c '.name'}}" class="table-header">
                 <div class="header-label">
-                    {{#if ../prepare.canAdvance}}<a data-attr="{{c}}" data-action="advanceWrapper" data-fct="_refundAttributeAdvance" class="advance"><i data-tooltip="{{getAttr ../prepare c 'refund'}}" class="fas fa-minus"></i></a>{{/if}}
-                    <b>{{localize (concat 'dsk.characteristics.' c '.abbr')}}</b> {{#if ../prepare.canAdvance}}<a data-attr="{{c}}" data-action="advanceWrapper" data-fct="_advanceAttribute" class="advance"><i data-tooltip="{{getAttr ../prepare c 'cost'}}" class="fas fa-plus"></i></a>{{/if}}
+                    <b>{{localize (concat 'dsk.characteristics.' c '.abbr')}}</b>
                 </div>
             </div>
             {{/each}}
@@ -31,7 +30,11 @@
             </div>
             {{#each actor.system.characteristics as |ch c|}}
             <div class="table-data">
-                <input name="system.characteristics.{{c}}.advances" type="text" value="{{ch.advances}}" data-dtype="Number">
+                <div class="dsk-stepper dsk-stepper-field">
+                    {{#if ../prepare.canAdvance}}<a data-attr="{{c}}" data-action="advanceWrapper" data-fct="_refundAttributeAdvance" class="advance"><i data-tooltip="{{getAttr ../prepare c 'refund'}}" class="fas fa-minus"></i></a>{{/if}}
+                    <input name="system.characteristics.{{c}}.advances" type="text" value="{{ch.advances}}" data-dtype="Number">
+                    {{#if ../prepare.canAdvance}}<a data-attr="{{c}}" data-action="advanceWrapper" data-fct="_advanceAttribute" class="advance"><i data-tooltip="{{getAttr ../prepare c 'cost'}}" class="fas fa-plus"></i></a>{{/if}}
+                </div>
             </div>
             {{/each}}
         </div>

@@ -5,9 +5,10 @@
             <div class="row-section skills table-title">
                 <div class="col four">
                     {{localize "TYPES.Item.ahnengabe"}}
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.ahnengabe"></button>
                 </div>
                 <div class="col four center">{{localize "dsk.probe"}}</div>
-                <div class="col ten center" data-tooltip="dsk.FW">{{localize "dsk.CHARAbbrev.FW"}}</div>
+                <div class="col skill-fw center" data-tooltip="dsk.FW">{{localize "dsk.CHARAbbrev.FW"}}</div>
                 <div class="col ten center" data-tooltip="dsk.PW">{{localize "dsk.CHARAbbrev.PW"}}</div>
                 <div class="col ten center" data-tooltip="dsk.AeP">{{localize "dsk.CHARAbbrev.AeP"}}</div>
                 <div class="col ten center">{{localize "dsk.range"}}</div>
@@ -20,9 +21,7 @@
         <div class="col spells item" data-item-id="{{item._id}}">
             <div class="row-section skills lineheight">
                 <div class="col four">
-                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}</a> {{#if item.canAdvance}}
-                    <a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance refund-item"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>
-                    <a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance advance-item"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}</a>
                 </div>
                 <div class="col four center">
                     <a data-action="spellSelect" class="spell-select">
@@ -30,8 +29,12 @@
                         <span class="d20 diet-{{item.system.characteristic2}}">{{attrLoc item.system.characteristic2 "abbr"}}</span>
                     </a>
                 </div>
-                <div class="col ten center">
-                    <input class="skill-advances" type="text" data-dtype="Number" value="{{item.system.level}}" />
+                <div class="col skill-fw center">
+                    <div class="dsk-stepper">
+                        {{#if item.canAdvance}}<a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>{{/if}}
+                        <input class="skill-advances" type="text" data-dtype="Number" value="{{item.system.level}}" />
+                        {{#if item.canAdvance}}<a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    </div>
                 </div>
                 <div class="col ten center">
                     {{item.PW}}
@@ -66,6 +69,7 @@
     <div class="row-section">
         <div class="col header-label lineheight">
             <b>{{localize "dsk.SPECIALABILITYNAMES.ahnen"}}</b>
+            <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.ahnen"></button>
         </div>
     </div>
     <div class="row-section wrap cards">
@@ -84,6 +88,7 @@
             <div class="row-section">
                 <div class="col header-label lineheight">
                     <b>{{localize "TYPES.Item.ahnengeschenk"}}</b>
+                    <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.ahnengeschenk"></button>
                 </div>
             </div>
             <div class="row-section wrap cards">

@@ -205,6 +205,7 @@
     <div class="row-section">
         <div class="col header-label lineheight">
             <b>{{localize "dsk.SPECIALABILITYNAMES.combat"}}</b>
+            <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.combat"></button>
         </div>
     </div>
     <div class="row-section wrap cards">
@@ -220,6 +221,7 @@
     <div class="row-section">
         <div class="col nintey header-label lineheight">
             <b>{{localize "TYPES.Item.combatskill"}}</b>
+            <button type="button" class="icon noBorder dskdesignbutton section-info fas fa-circle-info" data-tooltip="dsk.SECTIONHELP.combatskill"></button>
         </div>
         <div class="col lineheight ten center">
             <a data-action="chCollapse" class="ch-collapse"><i class="fas fa-angle-up" data-tooltip="dsk.SHEET.collapse"></i></a>
@@ -235,7 +237,7 @@
                     
                 </div>
 
-                <div class="col eight center" data-tooltip="dsk.FW">
+                <div class="col skill-fw center" data-tooltip="dsk.FW">
                     {{localize "dsk.CHARAbbrev.FW"}}
                 </div>
                 <div class="col eight center" data-tooltip="dsk.ABBR.AW">
@@ -255,7 +257,7 @@
 
                 </div>
 
-                <div class="col eight center" data-tooltip="dsk.FW">
+                <div class="col skill-fw center" data-tooltip="dsk.FW">
                     {{localize "dsk.CHARAbbrev.FW"}}
                 </div>
                 <div class="col eight center" data-tooltip="dsk.ABBR.AW">
@@ -270,17 +272,19 @@
         <div class="col two">
             <div class="row-section item skills lineheight" data-item-id="{{item._id}}">
                 <div class="col fourty">
-                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}</a> {{#if item.canAdvance}}
-                    <a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance refund-item"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>
-                    <a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance advance-item"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    <a data-action="itemEdit" class="gTooltip" data-category="item" data-id="{{item._id}}">{{item.name}}</a>
                 </div>
                 <div class="col five">
                     <span class="d20 diet-{{item.system.characteristic1}}">{{attrLoc item.system.characteristic1 "abbr"}}</span>
                     <span class="d20 diet-{{item.system.characteristic2}}">{{attrLoc item.system.characteristic2 "abbr"}}</span>
                 </div>
 
-                <div class="col eight center">
-                    <input class="skill-advances" type="text" data-dtype="Number" value="{{item.system.level}}" />
+                <div class="col skill-fw center">
+                    <div class="dsk-stepper">
+                        {{#if item.canAdvance}}<a data-action="advanceWrapper" data-fct="_refundItemAdvance" data-attr="{{item._id}}" class="advance"><i data-tooltip="{{item.refund}}" class="fas fa-minus"></i></a>{{/if}}
+                        <input class="skill-advances" type="text" data-dtype="Number" value="{{item.system.level}}" />
+                        {{#if item.canAdvance}}<a data-action="advanceWrapper" data-fct="_advanceItem" data-attr="{{item._id}}" class="advance"><i data-tooltip="{{item.cost}}" class="fas fa-plus"></i></a>{{/if}}
+                    </div>
                 </div>
                 <div class="col eight center item" data-item-id="{{item._id}}" data-mod="attack">
                     <span data-mode="attack" class="d20 diet-mu">{{item.system.attack}}</span>

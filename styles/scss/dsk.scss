@@ -1398,9 +1398,24 @@ select[multiple] option {
   margin: 10px 2px;
 }
 
+.section-info {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.75;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
 .header-label {
   text-align: center;
   height: 100%;
+
+  .section-info {
+    float: right;
+  }
 }
 
 .center {
@@ -1484,6 +1499,112 @@ a.img-entity-link {
   margin-left: 4px;
   font-size: 8px;
   line-height: 8px;
+}
+
+.dsk-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  height: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  vertical-align: middle;
+
+  > input {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 1.5ch;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-weight: 700;
+    text-align: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  > .advance {
+    display: flex;
+    flex: 0 0 0;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    margin: 0;
+    overflow: hidden;
+    font-size: 9px;
+    line-height: 1;
+    opacity: 0;
+    color: var(--dskdesign1);
+    transition: flex-basis 0.15s ease, opacity 0.15s ease;
+  }
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--dskdesign1);
+
+    > .advance {
+      flex-basis: 16px;
+      opacity: 1;
+    }
+  }
+}
+
+.dsk-stepper-field {
+  height: 26px;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.row-section:hover .dsk-stepper > .advance,
+.table-row:hover .dsk-stepper > .advance,
+.form-group:hover .dsk-stepper > .advance {
+  flex-basis: 16px;
+  opacity: 1;
+}
+
+.row-section:hover .dsk-stepper,
+.table-row:hover .dsk-stepper,
+.form-group:hover .dsk-stepper {
+  border-color: var(--dskdesign1);
+}
+
+.locktrue .dsk-stepper > .advance {
+  display: none;
+}
+
+.row-section .col.skill-fw,
+.row-section .col.advance-col {
+  flex: 0 0 4.75rem;
+  width: 4.75rem;
+  max-width: 4.75rem;
+}
+
+.derivedAttrs.row-section > .col.two {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+}
+
+.standard-form .form-group > .dsk-stepper {
+  flex: 1 1 8rem;
+  width: auto;
+  max-width: none;
+  height: 28px;
 }
 
 .buttons a {
@@ -2888,6 +3009,11 @@ input[type="search"] {
   .itemLibraryTooltip-content {
     position: relative;
     z-index: 1;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.65rem;
+    row-gap: 0.12rem;
   }
 
   &:not(.tooltipBox) .itemLibraryTooltip-content::after {
@@ -2947,12 +3073,18 @@ input[type="search"] {
     font-size: 11px;
   }
 
-  .groupbox {
-    border: none;
-    padding: 0.25rem 0;
+  .tooltip-header,
+  .description {
+    grid-column: 1 / -1;
+  }
+
+  .groupbox,
+  .tooltip-section {
+    display: contents;
   }
 
   .table-title {
+    grid-column: 1 / -1;
     background: rgba(188, 136, 111, 0.28);
     color: var(--dsk-tooltip-heading);
     font-weight: bold;
@@ -2960,20 +3092,16 @@ input[type="search"] {
   }
 
   .tooltip-row {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
+    display: contents;
 
-  .tooltip-row .col.four,
-  .tooltip-row .label-text {
-    flex: 0 0 45%;
-    max-width: 45%;
-  }
-
-  .tooltip-row .col.six {
-    flex: 1 1 55%;
-    max-width: 55%;
+    .label-text,
+    .col.label-text {
+      width: auto;
+      max-width: none;
+      flex: none;
+      white-space: nowrap;
+      justify-self: stretch;
+    }
   }
 
   .label-text {

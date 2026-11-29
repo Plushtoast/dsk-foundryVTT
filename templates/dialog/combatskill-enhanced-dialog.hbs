@@ -3,102 +3,102 @@
         <div class="col sixty" style="max-width:60%">
             {{> systems/dsk/templates/dialog/default-combat-dialog.hbs}} 
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.ABBR.VW"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.vw">{{localize "dsk.ABBR.VW"}}</label>
                 <input class="quantity-click" type="number" name="vw" value="{{vw}}" />
             </div>
             {{#if melee}}
             <div class="form-group custom-select">
-                <label>{{localize "dsk.narrowSpace"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.narrowSpace">{{localize "dsk.narrowSpace"}}</label>
                 <input type="checkbox" id="narrowSpace" name="narrowSpace" value="1" {{checked constricted}}>
             </div>
             <div class="form-group custom-select">
-                <label>{{localize "dsk.wrongHand"}} (-5)</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.wrongHand">{{localize "dsk.wrongHand"}} (-5)</label>
                 <input type="checkbox" id="wrongHand" name="wrongHand" value="1" {{#if wrongHandDisabled}}disabled{{/if}} {{checked offHand}}>
             </div>
 
             <div class="form-group custom-select">
-                <label>{{localize "dsk.advantageousPosition"}} (+2)</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.advantageousPosition">{{localize "dsk.advantageousPosition"}} (+2)</label>
                 <input type="checkbox" id="advantageousPosition" name="advantageousPosition" value="2">
             </div>
 
             {{/if}} 
             <div class="form-group compact-field">
-                <label>{{defenseCountString}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.defenseCount">{{defenseCountString}}</label>
                 <input class="quantity-click" type="number" name="defenseCount" value="{{defenseCount}}" />
             </div>
             {{#if showDefense}}            
             <div class="form-group">
-                <label>{{localize "dsk.attackFromBehind"}} (-4)</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.attackFromBehind">{{localize "dsk.attackFromBehind"}} (-4)</label>
                 <input type="checkbox" id="attackFromBehind" name="attackFromBehind" value="-4">
             </div>
             {{/if}} {{#if showAttack}}
             <div class="form-group custom-select">
-                <label>{{localize "dsk.opportunityAttack"}} (-8)</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.opportunityAttack">{{localize "dsk.opportunityAttack"}} (-8)</label>
                 <input type="checkbox" class="opportunityAttack" name="opportunityAttack" value="-8">
             </div>
             {{/if}} {{#if weaponSizes}}
             <div class="form-group custom-select">
-                <label>{{localize "dsk.doubleAttack"}} (-3)</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.doubleAttack">{{localize "dsk.doubleAttack"}} (-3)</label>
                 <input type="checkbox" id="doubleAttack" name="doubleAttack" value="1">
             </div>
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.opposingWeaponSize"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.opposingWeaponSize">{{localize "dsk.opposingWeaponSize"}}</label>
                 <select name="weaponsize">
                     {{selectOptions weaponSizes selected=targetWeaponSize localize=true}}
                 </select>
             </div>
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.sizeCategory"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.sizeCategory">{{localize "dsk.sizeCategory"}}</label>
                 <select name="size">
                     {{selectOptions meleeSizeOptions selected=targetSize localize=true}}
                 </select>
             </div>
             {{/if}} {{#if rangeOptions}}
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.distance"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.distance">{{localize "dsk.distance"}}</label>
                 <select name="distance">
                     {{selectOptions rangeOptions selected=rangeDistance localize=true}}
                 </select>
             </div>
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.sizeCategory"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.sizeCategoryRanged">{{localize "dsk.sizeCategory"}}</label>
                 <select name="size">
                     {{selectOptions sizeOptions selected=targetSize localize=true}}
                 </select>
             </div>
 
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.aim"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.aim">{{localize "dsk.aim"}}</label>
                 <select name="aim">
                     {{selectOptions aimOptions selected="0" localize=true}}
                 </select>
             </div>
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.target"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.targetMovement">{{localize "dsk.target"}}</label>
                 <select name="targetMovement">
                     {{selectOptions targetMovementOptions selected="0" localize=true}}
                 </select>
             </div>
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.shooter"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.shooterMovement">{{localize "dsk.shooter"}}</label>
                 <select name="shooterMovement">
                     {{selectOptions shooterMovementOptions selected="0" localize=true}}
                 </select>
             </div>
 
             <div class="form-group custom-select compact-field">
-                <label>{{localize "dsk.mount"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.mount">{{localize "dsk.mount"}}</label>
                 <select name="mountedOptions">
                     {{selectOptions mountedOptions selected="0" inverted=true}}
                 </select>
             </div>
 
             <div class="form-group custom-select">
-                <label>{{localize "dsk.MODS.combatTurmoil"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.combatTurmoil">{{localize "dsk.MODS.combatTurmoil"}}</label>
                 <input type="checkbox" id="combatTurmoil" name="combatTurmoil" value="1">
             </div>
             <div class="form-group custom-select">
-                <label>{{localize "dsk.rangeMovementOptions.QUICKCHANGE"}}</label>
+                <label data-tooltip="dsk.DIALOGDESCRIPTION.quickChange">{{localize "dsk.rangeMovementOptions.QUICKCHANGE"}}</label>
                 <input type="checkbox" id="quickChange" name="quickChange" value="1">
             </div>
             {{/if}}

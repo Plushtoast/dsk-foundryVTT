@@ -25,8 +25,12 @@
 
     {{#if isOwned}}
     <div class="form-group">
-        <label class="label-text">{{#if canAdvance}}<a class="refund-step"><i class="fas fa-minus"></i></a> {{/if}}{{localize "dsk.stepValue"}}{{#if canAdvance}} <a class="advance-step"><i class="fas fa-plus"></i></a>{{/if}}</label>
-        {{formInput systemFields.level value=document.system.level}}
+        <label class="label-text">{{localize "dsk.stepValue"}}</label>
+        <div class="dsk-stepper dsk-stepper-field">
+            {{#if canAdvance}}<a data-action="refundStep" class="advance"><i class="fas fa-minus"></i></a>{{/if}}
+            {{formInput systemFields.level value=document.system.level}}
+            {{#if canAdvance}}<a data-action="advanceStep" class="advance"><i class="fas fa-plus"></i></a>{{/if}}
+        </div>
     </div>
     {{/if}}
 </div>
