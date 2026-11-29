@@ -1,0 +1,25 @@
+<div class="dsk">
+    <div class="form-group">
+        <label>{{localize "dsk.fallingHeight"}}</label>
+        <div class="row-section">
+            <input type="number" name="height" value="{{height}}" min="0" step="1">
+            <span>{{localize "dsk.gridUnits"}}</span>
+        </div>
+    </div>
+    {{#if reduction}}
+    <div class="form-group" data-tooltip="dsk.fallingHeightReductionHint">
+        <label>{{localize "dsk.fallingHeightReduction"}}</label>
+        <span>−{{reduction}} {{localize "dsk.gridUnits"}}</span>
+    </div>
+    {{/if}}
+    <div class="form-group" data-tooltip="dsk.fallingGroundHint">
+        <label>{{localize "dsk.fallingGround"}}</label>
+        <input type="number" name="ground" value="0" min="-4" max="4" step="1">
+    </div>
+    <div class="form-group" data-tooltip="dsk.fallingControlledHint">
+        <label>
+            <input type="checkbox" name="controlled">
+            {{localize "dsk.fallingControlled"}}
+        </label>
+    </div>
+</div>

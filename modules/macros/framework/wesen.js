@@ -4,6 +4,8 @@ export default class WesenDSK {
     }
 
     static awake = ["erwachte", "erwacht", "erwachter"]
+    static living = ["lebewesen"]
+    static livingType = ["character", "creature", "npc"]
     static type = {
         character: "character",
         npc: "npc",
@@ -23,6 +25,7 @@ export default class WesenDSK {
         const target = String(gabeZiel || "").trim().toLowerCase()
         if (!target) return true
         if (this.awake.includes(target) && this.isAlwaysErwacht(actor)) return true
+        if (this.living.includes(target) && this.livingType.includes(String(actor.type || "").toLowerCase())) return true
         if (target === "geist" && String(actor.type || "").toLowerCase() === this.type.spirit) return true
         return this.species(actor).includes(target)
     }

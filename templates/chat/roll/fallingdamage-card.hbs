@@ -1,0 +1,32 @@
+<div class="dsk chat-card">
+    <h3>{{localize "dsk.fallingDamage"}}</h3>
+    <div class="card-content">
+        <b>{{localize "dsk.fallingHeight"}}</b>: {{height}} {{localize "dsk.gridUnits"}}
+    </div>
+    {{#if reduction}}
+    <div class="card-content" data-tooltip="dsk.fallingHeightReductionHint">
+        <b>{{localize "dsk.fallingHeightReduction"}}</b>: −{{reduction}} {{localize "dsk.gridUnits"}}
+    </div>
+    {{/if}}
+    <div class="card-content">
+        <b>{{localize "dsk.fallingDice"}}</b>: {{dice}}
+        {{#each faces}}<span class="die-damage d6">{{this}}</span>{{/each}}
+    </div>
+    <div class="card-content" data-tooltip="dsk.fallingGroundHint">
+        <b>{{localize "dsk.fallingGround"}}</b>: {{ground}}
+    </div>
+    <div class="card-content" data-tooltip="dsk.fallingDamageReductionHint">
+        <b>{{localize "dsk.fallingDamageReduction"}}</b>: −{{skill}}
+    </div>
+    {{#if jump}}
+    <div class="card-content" data-tooltip="dsk.fallingControlledHint">
+        <b>{{localize "dsk.fallingControlled"}}</b>: −{{jump}}
+    </div>
+    {{/if}}
+    <div class="card-content">
+        <b>{{localize "dsk.fallingDamage"}}</b>: {{damage}}
+    </div>
+    {{#if damage}}
+    <button type="button" class="applyFallingDamage selfButton" data-damage="{{damage}}">{{localize "dsk.CHATCONTEXT.ApplyDamage"}}</button>
+    {{/if}}
+</div>

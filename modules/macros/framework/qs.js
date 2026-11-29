@@ -9,6 +9,10 @@ export default class QsDSK {
         message: "letzteGabenMessageId"
     }
 
+    static half(qs) {
+        return Math.max(0, Math.round((Number(qs) || 0) / 2))
+    }
+
     static fromTest(testData) {
         if (!testData) return 0
         const values = [testData.qualityStep, testData.QL, testData.result?.qualityStep, testData.result?.QL]
