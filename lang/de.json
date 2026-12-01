@@ -479,7 +479,7 @@
             "tables": "Tabellen",
             "descrtables": "Zeige alle würfelbaren Tabellen.",
             "request": "Wurf anfordern",
-            "descrrequest": "Fordere einen Talentwurf an. (Tab + Zahl = mit Modifikator)",
+            "descrrequest": "Fordere Helden zu einer Probe auf. Spieler erhalten eine Anfrage, das Ergebnis steht auf der Chatkarte. (Tab + Zahl = mit Modifikator)",
             "twoD20Check": "2W20 Probe",
             "twoD20Generic": "2W20 (ohne Talent)",
             "descrtwoD20Check": "Würfle eine 2W20 Probe ohne Charakter (Attribute 12)"
@@ -513,12 +513,24 @@
         "regenerate": "Regeneration",
         "fallingDamage": "Sturzschaden",
         "fallingHeight": "Fallhöhe",
+        "fallingHeightPrompt": "Wähle die Fallhöhe in Schritt.",
         "fallingHeightReduction": "Fallhöhe-Reduktion",
         "fallingHeightReductionHint": "Aktive Effekte senken die Fallhöhe in Schritt, bevor die Schadenswürfel bestimmt werden. Für je volle 2 Schritt wird 1W6 gewürfelt.",
         "fallingDamageReduction": "Schadensreduktion",
         "fallingDamageReductionHint": "Jede QS der Körperbeherrschung verringert den Sturzschaden um 3 SP.",
         "fallingGround": "Boden",
         "fallingGroundHint": "Weicher Boden −1 bis −4, normaler Boden 0, Kanten und Spitzen +1 bis +4.",
+        "fallingGroundOptions": {
+            "soft4": "Weicher Boden (−4)",
+            "soft3": "Weicher Boden (−3)",
+            "soft2": "Weicher Boden (−2)",
+            "soft1": "Weicher Boden (−1)",
+            "normal": "Normaler Boden (±0)",
+            "edge1": "Kanten und Spitzen (+1)",
+            "edge2": "Kanten und Spitzen (+2)",
+            "edge3": "Kanten und Spitzen (+3)",
+            "edge4": "Kanten und Spitzen (+4)"
+        },
         "fallingControlled": "Kontrollierter Sprung",
         "fallingControlledHint": "Ein kontrollierter Sprung in die Tiefe verringert den Sturzschaden um 3 SP.",
         "fallingDice": "Würfel",
@@ -866,6 +878,8 @@
         },
         "CHARAbbrev": {
             "QS": "QS",
+            "Crit": "Krit",
+            "Botch": "Patzer",
             "AW": "AW",
             "GS": "GS",
             "VW": "VW",
@@ -1046,6 +1060,50 @@
                 "2": "{actor} <a class=\"chatButton chat-condition\" data-id=\"burning\" draggable=\"true\"><img src=\"icons/svg/fire.svg\">brennt</a> und erhält {damage} Schadenspunkt(e).",
                 "3": "{actor} steht komplett in <a class=\"chatButton chat-condition\" data-id=\"burning\" draggable=\"true\"><img src=\"icons/svg/fire.svg\">Flammen</a> und erhält {damage} Schadenspunkte."
             }
+        },
+        "QUERIES": {
+            "ACTORSOURCE": {
+                "count": "Anzahl",
+                "countedBudget": "{spent} / {budget}",
+                "countedInvalid": "Die gezählte Heldenauswahl braucht ein ganzzahliges Budget von mindestens 1.",
+                "heroes": "Helden",
+                "scene": "Szene",
+                "assigned": "Zugewiesen",
+                "selectAll": "Alle auswählen",
+                "selectNone": "Auswahl aufheben"
+            },
+            "COMMANDS": {
+                "addActor": "Held hinzufügen",
+                "finalize": "Abschließen",
+                "more": "Mehr",
+                "resend": "Erneut senden",
+                "rollOnBehalf": "Stellvertretend würfeln",
+                "skip": "Überspringen"
+            },
+            "NOTIFICATIONS": {
+                "noActors": "Keine Helden ausgewählt.",
+                "requestExpired": "Die Anfrage ist abgelaufen. Du kannst sie über die Chatkarte fortsetzen."
+            },
+            "STATUS": {
+                "accepted": "Erledigt",
+                "botch": "Patzer",
+                "cancelled": "Abgebrochen",
+                "critical": "Kritischer Erfolg",
+                "error": "Fehler",
+                "failed": "Fehlgeschlagen",
+                "failure": "Misslungen",
+                "pending": "Ausstehend",
+                "rejected": "Abgelehnt",
+                "skipped": "Übersprungen",
+                "success": "Erfolg",
+                "unowned": "Kein Besitzer"
+            }
+        },
+        "ROLLREQUEST": {
+            "dialogTitle": "Probenaufforderung",
+            "rollAction": "Würfeln",
+            "selectActors": "Helden auswählen",
+            "regenApplied": "Regeneration angewendet"
         },
         "TT": {
             "onlyGM": "Nur für den Spielleiter sichtbar.",

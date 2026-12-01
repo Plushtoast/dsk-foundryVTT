@@ -140,16 +140,29 @@ export default class DiceDSK{
 
         if (!testData.extra.options.bypass) {
             let html = await renderTemplate(dialogOptions.template, dialogOptions.data)
-            return new Promise((resolve, reject) => {
-                let dialog = DSKDialog.getDialogForItem(testData.source.type)
-                new dialog({
+            return new Promise((resolve) => {
+                let settled = false
+                const finish = (value) => {
+                    if (settled) return
+                    settled = true
+                    resolve(value ?? null)
+                }
+                const DialogClass = DSKDialog.getDialogForItem(testData.source.type)
+                const app = new DialogClass({
                         window: { title: dialogOptions.title },
                         content: html,
-                        buttons: dialog.getRollButtons(testData, dialogOptions, resolve, reject),
+                        buttons: DialogClass.getRollButtons(testData, dialogOptions, finish, finish),
                         default: "rollButton",
                     })
                     .recallSettings(testData.extra.speaker, testData.source, testData.mode)
-                    .render(true)
+                app.testData = testData
+                const close = app.close.bind(app)
+                app.close = async (...args) => {
+                    const closed = await close(...args)
+                    finish(null)
+                    return closed
+                }
+                app.render(true)
             })
         } else {
             cardOptions.messageMode = testData.extra.options.messageMode || messageMode

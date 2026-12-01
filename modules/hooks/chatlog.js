@@ -5,6 +5,8 @@ import DSKChatListeners from '../applications/sidebar/chat_listeners.js';
 import DSKUtility from '../helpers/utility-dsk.js';
 import DSKStatusEffects from '../documents/active-effect/status_effects.js';
 import DialogReactDSK from '../applications/apps/dialogs/dialog-react.js';
+import ChatCardBump from '../applications/sidebar/chat-card-bump.js';
+import RequestRoll from '../rules/queries/request-roll.js';
 const { getProperty } = foundry.utils
 
 export function initChatlogHooks() {
@@ -77,6 +79,18 @@ export function initChatlogHooks() {
             html.find('.expand-mods + ul').css({ "display": "block" });
         }
         DSKStatusEffects.bindButtons(html);
+        RequestRoll.handleRenderMessage(msg, html);
+    });
+
+    Hooks.on("preUpdateChatMessage", (message, changed) => {
+        ChatCardBump.onPreUpdate(message, changed);
+    });
+
+    Hooks.on("updateChatMessage", (message, changed) => {
+        ChatCardBump.onUpdate(message, changed);
+        if (getProperty(changed, "flags.data.healApplied")) {
+            RequestRoll.refreshForRollMessage(message.id);
+        }
     });
 
     Hooks.on("chatMessage", (html, content, msg) => {

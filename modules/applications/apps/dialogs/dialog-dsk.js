@@ -48,6 +48,15 @@ export default class DSKDialog extends DialogShared {
                 },
             });
         }
+        const postFunction = testData.extra?.options?.postFunction;
+        if (postFunction?.functionName === "game.dsk.apps.RequestRoll.postRollRequestResult") {
+            buttons.push({
+                action: "skip",
+                label: "dsk.QUERIES.COMMANDS.skip",
+                icon: "fas fa-forward",
+                callback: () => resolve({ skipped: true }),
+            });
+        }
         return buttons;
     }
 

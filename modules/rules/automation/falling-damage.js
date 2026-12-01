@@ -1,3 +1,4 @@
+import DSK from "../../config/config-dsk.js"
 import DiceDSK from "../../dice/dice-dsk.js"
 import DSKUtility from "../../helpers/utility-dsk.js"
 import SturzDSK from "../../macros/framework/sturz.js"
@@ -14,7 +15,12 @@ export default class FallingDamageDSK {
         const reduction = SturzDSK.heightReduction(actor)
         const choice = await foundry.applications.api.DialogV2.input({
             window: { title: "dsk.fallingDamage" },
-            content: await renderTemplate(this.dialog, { height: Math.max(reduction, 2), reduction }),
+            position: { width: 480 },
+            content: await renderTemplate(this.dialog, {
+                height: Math.max(reduction, 2),
+                reduction,
+                groundOptions: DSK.fallingGroundOptions
+            }),
             ok: { label: "dsk.ok" }
         })
         if (!choice) return null

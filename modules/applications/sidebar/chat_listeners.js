@@ -270,6 +270,8 @@ export default class DSKChatListeners {
     }
 
     static async openRequestDialog() {
+        if (game.user.isGM) return RequestRoll.requestRoll()
+
         const skills = await DSKChatAutoCompletion.loadSkills()
         const result = await DSKChatListeners.openSkillDialog({
             id: "dsk-help-request",
@@ -278,7 +280,7 @@ export default class DSKChatListeners {
             showModifier: true,
         })
         if (!result) return
-        RequestRoll.showRQMessage(result.name, result.modifier)
+        return RequestRoll.rollLocal(result.type, result.name, result.modifier)
     }
 
     static async openTwoD20Dialog() {

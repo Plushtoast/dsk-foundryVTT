@@ -1,0 +1,11 @@
+<div
+  class="query-actor-picker"
+  data-selection-mode="{{selectionMode}}"
+  {{#if counted}}data-selection-budget="{{selectionBudget}}" data-selection-per-actor-max="{{selectionPerActorMax}}"{{/if}}
+>
+  <ul class="dsk-card-list query-actor-list scrollable">
+    {{#each actors as |actor|}}
+      {{> systems/dsk/templates/dialog/parts/actor-picker-row.hbs actor=actor selectionMode=../selectionMode}}
+    {{/each}}
+  </ul>
+</div>

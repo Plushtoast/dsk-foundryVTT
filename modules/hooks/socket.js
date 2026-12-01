@@ -4,6 +4,8 @@ import DSKActiveEffectConfig from "../applications/sheets/active-effect/active_e
 import { dropToGround } from "../helpers/item/item-drop.js"
 import OpposedDSK from "../dice/opposed-dsk.js"
 import DSKUtility from "../helpers/utility-dsk.js"
+import QueryOrchestrator from "../rules/queries/query-orchestrator.js"
+import RequestRoll from "../rules/queries/request-roll.js"
 
 export function connectSocket() {
     game.socket.on("system.dsk", data => {
@@ -28,7 +30,7 @@ export function connectSocket() {
     })
     if (!DSKUtility.isActiveGM()) return;
 
-    game.socket.on("system.dsk", data => {
+    game.socket.on("system.dsk", async (data) => {
         if (!DSKUtility.isActiveGM()) return
 
         switch (data.type) {
@@ -52,6 +54,12 @@ export function connectSocket() {
                 break
             case "updateMsg":
                 game.messages.get(data.payload.id).update(data.payload.updateData)
+                break
+            case "queryResult":
+                await QueryOrchestrator.handleResult(data.payload)
+                break
+            case "rollRequestRefresh":
+                await RequestRoll.refreshForRollMessage(data.payload.rollMessageId)
                 break
             case "deleteMsg":
                 game.messages.get(data.payload.id).delete()

@@ -94,6 +94,7 @@ Hooks.once("init", () => {
 
     // Register DataModels for Actors and Items
     registerDataModels()
+    RequestRoll.register()
 })
 
 initHooks()

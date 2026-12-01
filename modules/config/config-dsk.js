@@ -420,6 +420,18 @@ DSK.regenerationInterruptOptions = {
     "-2": "dsk.regenerationInterruptOptions.big"
 }
 
+DSK.fallingGroundOptions = [
+    { value: "-4", label: "dsk.fallingGroundOptions.soft4" },
+    { value: "-3", label: "dsk.fallingGroundOptions.soft3" },
+    { value: "-2", label: "dsk.fallingGroundOptions.soft2" },
+    { value: "-1", label: "dsk.fallingGroundOptions.soft1" },
+    { value: "0", label: "dsk.fallingGroundOptions.normal" },
+    { value: "1", label: "dsk.fallingGroundOptions.edge1" },
+    { value: "2", label: "dsk.fallingGroundOptions.edge2" },
+    { value: "3", label: "dsk.fallingGroundOptions.edge3" },
+    { value: "4", label: "dsk.fallingGroundOptions.edge4" }
+]
+
 DSK.equipmentCategories = new Set(["meleeweapon", "rangeweapon", "equipment", "ammunition", "armor", "poison"])
 DSK.magicCategories = new Set(["ahnengabe", "ahnengeschenk"])
 

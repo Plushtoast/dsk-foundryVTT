@@ -18,7 +18,7 @@ export default class DSKChatAutoCompletion {
         if (this.skills.length) return this.skills
 
         const res = await DSKUtility.allSkills(["skill"])
-        this.skills = res.map(x => ({ name: x.name, type: "skill" }))
+        this.skills = res.map(x => ({ name: x.name, type: "skill", img: x.img }))
             .concat(Object.values(game.dsk.config.characteristics).map(x => {
                 return { name: _loc(x), type: "attribute" }
             }))
@@ -413,7 +413,8 @@ export default class DSKChatAutoCompletion {
 
     static bindRollCommands(html) {
         html.on('click', '.request-roll', ev => {
-            RequestRoll.showRQMessage(ev.currentTarget.dataset.name, Number(ev.currentTarget.dataset.modifier) || 0)
+            const dataset = ev.currentTarget.dataset
+            RequestRoll.requestRoll(dataset.name, Number(dataset.modifier) || 0, dataset.type)
             ev.stopPropagation()
             return false
         })
