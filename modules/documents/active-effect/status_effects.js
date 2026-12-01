@@ -217,9 +217,9 @@ export default class DSKStatusEffects{
             const statusesId = cnd.statuses ? [...cnd.statuses][0] : null
             if (statusesId) {
                 condition.value = cnd.getFlag("dsk", "value")
-                condition.editable = cnd.getFlag("dsk", "editable")
+                condition.editable = cnd.getFlag("dsk", "editable") || cnd.getFlag("dsk", "max") != null
                 condition.descriptor = statusesId
-                condition.manual = cnd.getFlag("dsk", "manual")
+                condition.manual = cnd.getFlag("dsk", "manual") || 0
                 appliedSystemConditions.push(statusesId)
             }
             DSKStatusEffects.enrichSheetEffect(condition, cnd)

@@ -414,32 +414,27 @@ export default class ActorSheetDSK extends AppV2Mixin(foundry.applications.api.H
     static async _conditionShow(ev, target) {
         ev.preventDefault();
         const id = target.dataset.id;
-        const descriptor = $(target).parents(".statusEffect").attr("data-descriptor");
 
         if (ev.button == 0) {
-            const origin = $(target).parents(".statusEffect").attr("data-origin");
-            if (origin) {
-                const document = await fromUuid(origin);
-                document.sheet.render(true);
-            } else {
-                let effect;
-                let text;
-                if (descriptor) {
-                    effect = CONFIG.statusEffects[descriptor];
-                    text = $(`<div style="padding:5px;"><b><a class="chat-condition chatButton" data-id="${effect.id}"><img src="${effect.img}"/>${_loc(effect.name)}</a></b>: ${_loc(effect.description)}</div>`);
-                } else {
-                    effect = this.actor.effects.find(x => x.id == id);
-                    if (effect) {
-                        const body = effect.flags?.dsk?.description || effect.description || ""
-                        text = $(`<div style="padding:5px;"><b><a class="chat-condition chatButton" data-id="${effect.id}"><img src="${effect.img}"/>${_loc(effect.name)}</a></b>: ${_loc(body)}</div>`);
-                    }
-                }
-                const elem = $(target).closest('.groupbox').find('.effectDescription');
-                elem.fadeOut('fast', function () { elem.html(text).fadeIn('fast'); });
-            }
+            const effect = await this.#effectFromStatusClick(target);
+            effect?.sheet?.render(true);
         } else if (ev.button == 2 && !target.dataset.locked) {
             this._deleteActiveEffect(id);
         }
+    }
+
+    static async #effectFromStatusClick(target) {
+        const uuid = target.dataset.uuid || target.closest(".statusEffect")?.dataset.origin;
+        if (uuid) return fromUuid(uuid);
+
+        const id = target.dataset.id;
+        const direct = this.actor.effects.get(id);
+        if (direct) return direct;
+
+        for (const effect of this.actor.allApplicableEffects()) {
+            if (effect.statuses?.has(id)) return effect;
+        }
+        return null;
     }
 
     // Owner action handlers

@@ -21,7 +21,8 @@ DSK.statusEffects = [
         flags: {
             dsk: {
                 "value": 1,
-                "max": 8
+                "max": 8,
+                "editable": true
             }
         }
     },
@@ -34,7 +35,8 @@ DSK.statusEffects = [
         flags: {
             dsk: {
                 "value": 1,
-                "max": 8
+                "max": 8,
+                "editable": true
             }
         }
     },
@@ -47,7 +49,8 @@ DSK.statusEffects = [
         flags: {
             dsk: {
                 "value": 1,
-                "max": 8
+                "max": 8,
+                "editable": true
             }
         }
     },
@@ -60,7 +63,8 @@ DSK.statusEffects = [
         flags: {
             dsk: {
                 "value": 1,
-                "max": 8
+                "max": 8,
+                "editable": true
             }
         }
     },
@@ -73,7 +77,8 @@ DSK.statusEffects = [
         flags: {
             dsk: {
                 "value": 1,
-                "max": 8
+                "max": 8,
+                "editable": true
             }
         }
     },
