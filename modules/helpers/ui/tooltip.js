@@ -1,4 +1,5 @@
 import DSKSystemConfiguration from "../../applications/apps/itemlibrary/systemConfiguration.js";
+import DSKStatusEffects from "../../documents/active-effect/status_effects.js";
 import { outsideAnchor, outsideDirection } from "./tooltip-direction.js";
 
 /**
@@ -130,14 +131,35 @@ export class SheetTooltip {
         return asHtml(tooltip);
     }
 
+    static #findEffect(actor, id) {
+        if (!actor || !id) return null;
+        const own = actor.effects?.get?.(id);
+        if (own) return own;
+        const applicable = actor.allApplicableEffects?.();
+        if (!applicable) return null;
+        for (const effect of applicable) {
+            if (effect.id === id) return effect;
+        }
+        return null;
+    }
+
     static #effectHtml(actor, id) {
-        const effect = actor?.effects?.get(id);
+        const effect = this.#findEffect(actor, id);
         const cfg = !effect && id ? globalThis.CONFIG?.statusEffects?.[id] : null;
         if (!effect && !cfg) return "";
         const name = effect ? effect.name : _loc(cfg.name);
         const description = effect ? effect.description : (cfg.description || cfg.name);
         const raw = description ? _loc(description) : "";
-        return `<div class="itemTooltip"><h1>${escapeText(name)}</h1>${bodyHtml(raw)}</div>`;
+        let body = bodyHtml(raw);
+        if (effect) {
+            const sheet = {};
+            DSKStatusEffects.enrichSheetEffect(sheet, effect);
+            if (sheet.pips.length) {
+                const pips = sheet.pips.map((pip) => `<small class="smallBoxItem flex0">${pip.content}</small>`).join("");
+                body = `<small class="flexrow gap2px ellipsis">${pips}</small>${body}`;
+            }
+        }
+        return `<div class="itemTooltip"><h1>${escapeText(name)}</h1>${body}</div>`;
     }
 
     static #trackLeave(target) {

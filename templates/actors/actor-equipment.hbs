@@ -4,9 +4,10 @@
 {{#each prepare.inventory as |section sid|}} {{#if section.show}}
 <div class="groupbox" data-inventory-section="{{sid}}">
     <div class="row-section table-title inventory-section-header">
-        <div class="col eight"></div>
-        <div class="col inventory-col-name">
+        <div class="col eight inventory-section-icon-col">
             {{#if section.img}}<span class="inventory-section-icon" style="background-image: url('{{section.img}}')"></span>{{/if}}
+        </div>
+        <div class="col inventory-col-name">
             <b>{{localize (concat "dsk.Equipment." @key)}}</b>
         </div>
         {{#if (eq @key 'bags')}}

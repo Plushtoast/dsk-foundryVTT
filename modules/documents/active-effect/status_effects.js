@@ -222,6 +222,7 @@ export default class DSKStatusEffects{
                 condition.manual = cnd.getFlag("dsk", "manual")
                 appliedSystemConditions.push(statusesId)
             }
+            DSKStatusEffects.enrichSheetEffect(condition, cnd)
             if(target.documentName == "Item") {
                 data.conditions.push(condition)
             } else if (cnd.parent?.documentName != "Item" && !cnd.notApplicable)
@@ -252,6 +253,35 @@ export default class DSKStatusEffects{
         }
         data.cumulativeConditions = cumulativeConditions
         return data
+    }
+
+    static enrichSheetEffect(effectData, sourceEffect) {
+        effectData.pips = []
+
+        const duration = sourceEffect.duration
+        if (duration && typeof duration.value === "number" && Number.isFinite(duration.remaining) && duration.remaining > 0 && duration.label) {
+            effectData.pips.push({
+                content: `<i class="fas fa-clock"></i> ${DSKStatusEffects.#escapePip(duration.label)}`
+            })
+        }
+
+        for (const status of sourceEffect.statuses || []) {
+            const systemEffect = CONFIG.statusEffects?.[status]
+            if (!systemEffect) continue
+            effectData.pips.push({
+                category: "effect",
+                id: status,
+                content: DSKStatusEffects.#escapePip(_loc(systemEffect.name))
+            })
+        }
+    }
+
+    static #escapePip(value) {
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
     }
 
     static calculateRollModifier(effectId, actor, item, options = {}) {

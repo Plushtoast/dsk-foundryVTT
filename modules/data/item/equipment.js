@@ -50,6 +50,7 @@ export default class EquipmentData extends ItemDataModel.mixin(
     item.toggleValue = item.system.worn.value && item.toggle;    
     this.constructor._prepareItemStructure(item);
     item.system.preparedWeight = this.parent.system.preparedWeight;
+    if (this.parent.system.bagweight != null) item.system.bagweight = this.parent.system.bagweight;
     this._setOnUseEffect(item);
     return item;
   }

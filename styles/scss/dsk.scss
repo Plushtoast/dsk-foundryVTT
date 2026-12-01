@@ -1506,7 +1506,7 @@ a.img-entity-link {
   align-items: stretch;
   box-sizing: border-box;
   width: 100%;
-  min-width: 0;
+  min-width: calc(2ch + 36px);
   height: var(--input-height);
   overflow: hidden;
   background: var(--input-background-color);
@@ -1518,7 +1518,7 @@ a.img-entity-link {
   > input[type="number"] {
     flex: 1 1 auto;
     width: 0;
-    min-width: 0;
+    min-width: 2ch;
     height: 100%;
     margin: 0;
     padding: 0;
@@ -1565,9 +1565,27 @@ a.img-entity-link {
   }
 }
 
-.row-section:hover .dsk-stepper > .advance,
-.table-row:hover .dsk-stepper > .advance,
-.form-group:hover .dsk-stepper > .advance {
+.allTalents > .col > .skills.table-title,
+.allTalents > .col > .skills.item {
+  > .col.sixty {
+    flex: 1 1 52%;
+  }
+
+  > .col:has(> .dsk-stepper),
+  > .col[data-tooltip="dsk.FW"] {
+    flex: 1 1 18%;
+  }
+}
+
+.skills.item > .col:has(> .dsk-stepper),
+.skills.table-title > .col[data-tooltip="dsk.FW"] {
+  min-width: calc(2ch + 36px);
+  overflow: visible;
+}
+
+.row-section:hover > .col > .dsk-stepper > .advance,
+.table-data:hover > .dsk-stepper > .advance,
+.form-group:hover > .dsk-stepper > .advance {
   flex-basis: 14px;
   opacity: 1;
 }
@@ -6183,9 +6201,29 @@ input[type="checkbox"].autoCheckbox {
 }
 
 /* Status tab layout classes */
+.smallBoxItem {
+  display: inline-block;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  line-height: 12px;
+  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.1);
+
+  i {
+    opacity: 0.7;
+  }
+}
+
 .singleColumnLayout .onlyMultiColumn,
 .onlySingleColumn {
   display: none;
+}
+
+.actor-status > .row-section.wrap > .row-section.skills:not(.table-title) {
+  align-items: center;
+  height: auto;
+  min-height: 34px;
+  line-height: normal;
 }
 
 .actor-status-action {
@@ -6457,17 +6495,62 @@ input[type="checkbox"].autoCheckbox {
   .inventory-section-header .inventory-col-name {
     display: flex;
     align-items: center;
-    gap: 6px;
+    min-width: 0;
+  }
+
+  // Same slot as the item image (col eight): left edge matches .item .image.
+  .inventory-section-header .inventory-section-icon-col {
+    display: flex;
+    align-items: center;
     min-width: 0;
   }
 
   .inventory-section-icon {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
+  }
+
+  // Header glyphs and row controls share one centered slot. Quantity and equip
+  // are buttons; without a fixed track their padding sits off the header icons.
+  .inventory-section-header,
+  .actor-equipment-item {
+    .equipment-item-status,
+    .equipment-item-quantity,
+    .equipment-item-weight,
+    .equipment-item-bagweight {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .equipment-item-status,
+    .equipment-item-quantity {
+      flex: 0 0 42px;
+      width: 42px;
+    }
+  }
+
+  .equipment-item-status .dskdesignbutton,
+  .equipment-item-quantity .dskdesignbutton {
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: 1;
+    color: inherit;
+  }
+
+  .equipment-item-quantity .dskdesignbutton {
+    font-family: inherit;
   }
 
   .inventory-category-tab-icon {
@@ -6585,8 +6668,12 @@ input[type="checkbox"].autoCheckbox {
   }
 
   &[data-inventory-view="grid"] {
-    .inventory-section-header > :not(.inventory-col-name):not(.equipment-item-action) {
+    .inventory-section-header > :not(.inventory-col-name):not(.equipment-item-action):not(.inventory-section-icon-col) {
       display: none;
+    }
+
+    .inventory-section-icon-col {
+      flex: 0 0 auto;
     }
 
     .inventory-section-items.row-section {

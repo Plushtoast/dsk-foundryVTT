@@ -21,11 +21,11 @@
             <button type="button" class="inventory-tile-use icon noBorder dskdesignbutton very-small fas fa-hand-pointer" data-action="onUseItem" data-tooltip="dsk.SHEET.onUseEffect"></button>
             {{/if}}
             {{#if item.toggle}}
-            <button type="button" class="icon noBorder dskdesignbutton very-small {{#if item.toggleValue}}far fa-check-circle{{else}}far fa-circle{{/if}}" data-action="itemToggle" data-tooltip="dsk.equipped"></button>
+            <button type="button" class="icon noBorder dskdesignbutton {{#if item.toggleValue}}far fa-check-circle{{else}}far fa-circle{{/if}}" data-action="itemToggle" data-tooltip="dsk.equipped"></button>
             {{/if}}
         </div>
         <div class="col eight center equipment-item-quantity">
-            <button type="button" class="noBorder dskdesignbutton very-small" data-action="quantityClick">{{item.system.quantity}}</button>
+            <button type="button" class="noBorder dskdesignbutton" data-action="quantityClick">{{item.system.quantity}}</button>
         </div>
         <div class="col eight center equipment-item-weight">
             {{item.system.preparedWeight}}

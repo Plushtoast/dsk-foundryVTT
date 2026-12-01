@@ -1,0 +1,21 @@
+<div class="form-group">
+    <label>{{localize "dsk.skill"}}</label>
+    <div class="form-fields">
+        <select name="skill" class="select2" style="width:100%;">
+            {{#if allowGeneric}}
+            <option value="">{{localize "dsk.HELP.twoD20Generic"}}</option>
+            {{/if}}
+            {{#each skills as |entry|}}
+            <option value="{{entry.name}}" {{#if entry.selected}}selected{{/if}}>{{entry.name}}</option>
+            {{/each}}
+        </select>
+    </div>
+</div>
+{{#if showModifier}}
+<div class="form-group">
+    <label>{{localize "dsk.Modifier"}}</label>
+    <div class="form-fields">
+        <input name="modifier" type="number" value="{{modifier}}" />
+    </div>
+</div>
+{{/if}}

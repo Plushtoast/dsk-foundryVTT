@@ -1,23 +1,63 @@
 import { showPopout } from "./chat/image-popout.js"
+import DSKChatAutoCompletion from "./chat_autocompletion.js"
 import DSK from "../../config/config-dsk.js"
 import DSKUtility from "../../helpers/utility-dsk.js"
 import { showPatchViewer } from "../../helpers/maintenance/migrator.js"
 import RuleChaos from "../../rules/rule_chaos.js"
 import FallingDamageDSK from "../../rules/automation/falling-damage.js"
+import DSKPayment from "../../rules/payment/payment.js"
+import RequestRoll from "../../rules/queries/request-roll.js"
 const { duplicate } = foundry.utils
 const { renderTemplate } = foundry.applications.handlebars;
 
 export default class DSKChatListeners {
     static chatListeners(html) {
         html.on('click', '.openJournalBrowser', () => game.dsk.apps.journalBrowser.render(true))
-        const helpButton = $(`<button type="button" class="ui-control icon fas fa-question" data-tooltip="dsk.HELP.showHelp" aria-label="Help"></button>`);
-        helpButton.on('click', () => DSKChatListeners.getHelp());
-        html.find('.control-buttons').prepend(helpButton);
+        DSKChatListeners.attachHelpButton(html)
         html.on('click', '.showPatchViewer', () => showPatchViewer())
         html.on('click', '.functionswitch', (ev) => RuleChaos[ev.currentTarget.dataset.function](ev))
         html.on('click', '.panToToken', ev => DSKChatListeners.panToToken(ev))
         html.on('click', '.popoutImage', ev => showPopout(ev))
         html.on('click', '.applyFallingDamage', ev => FallingDamageDSK.apply(ev))
+    }
+
+    static attachHelpButton(html) {
+        const root = html?.jquery ? html[0] : html
+        const controls = root?.querySelector?.(".control-buttons")
+            ?? document.querySelector("#chat-controls .control-buttons")
+        if (!controls) return
+
+        if (!controls.querySelector(".dsk-chat-help")) {
+            const helpButton = document.createElement("button")
+            helpButton.type = "button"
+            helpButton.className = "ui-control icon fas fa-question dsk-chat-help"
+            helpButton.dataset.tooltip = "dsk.HELP.showHelp"
+            helpButton.setAttribute("aria-label", _loc("dsk.HELP.showHelp"))
+            controls.prepend(helpButton)
+        }
+
+        if (controls.dataset.dskHelpMenu) return
+        controls.dataset.dskHelpMenu = "1"
+        const menuRoot = controls.closest("#chat-controls") ?? controls
+        new foundry.applications.ux.ContextMenu(menuRoot, ".dsk-chat-help", [], {
+            eventName: "click",
+            onOpen: () => DSKChatListeners.onHelpContextMenu(),
+            jQuery: false,
+            fixed: true,
+        })
+    }
+
+    static onHelpContextMenu() {
+        ui.context.menuItems = [
+            { label: _loc("dsk.HELP.showHelp"), icon: "fas fa-question", onClick: () => DSKChatListeners.getHelp() },
+            game.user.isGM ? { label: _loc("dsk.HELP.pay"), icon: "fas fa-coins", onClick: () => DSKChatListeners.openPaymentDialog("pay") } : null,
+            game.user.isGM ? { label: _loc("dsk.HELP.getPaid"), icon: "fas fa-hand-holding-usd", onClick: () => DSKChatListeners.openPaymentDialog("getPaid") } : null,
+            { label: _loc("dsk.HELP.quickAbility"), icon: "fas fa-bolt", onClick: () => DSKChatListeners.openQuickAbilityDialog() },
+            { label: _loc("dsk.HELP.conditions"), icon: "fas fa-biohazard", onClick: () => DSKChatListeners.showConditions() },
+            { label: _loc("dsk.HELP.tables"), icon: "fas fa-table", onClick: () => DSKChatListeners.showTables() },
+            { label: _loc("dsk.HELP.request"), icon: "fas fa-dice", onClick: () => DSKChatListeners.openRequestDialog() },
+            { label: _loc("dsk.HELP.twoD20Check"), icon: "fas fa-dice-d20", onClick: () => DSKChatListeners.openTwoD20Dialog() },
+        ].filter(Boolean)
     }
 
     static async panToToken(ev) {
@@ -88,5 +128,169 @@ export default class DSKChatListeners {
     static async showTables() {
         const msg = await renderTemplate('systems/dsk/templates/tables/systemtables.hbs', { tables: DSK.systemTables })
         ChatMessage.create(DSKUtility.chatDataSetup(msg, "roll"))
+    }
+
+    static focusDialog(id) {
+        const existing = foundry.applications.instances.get(id)
+        if (!existing) return false
+        existing.bringToTop()
+        return true
+    }
+
+    static initHelpSelect(_event, dialog) {
+        const select = dialog.element?.querySelector("select.select2")
+        if (!select || select.dataset.select2Bound) return
+        select.dataset.select2Bound = "1"
+        $(select).select2({ width: "100%" })
+    }
+
+    static async openSkillDialog({ id, title, skills, allowGeneric = false, showModifier = false, selected = "" }) {
+        if (DSKChatListeners.focusDialog(id)) return null
+
+        const content = await renderTemplate("systems/dsk/templates/dialog/help-skill-dialog.hbs", {
+            skills: skills.map(entry => ({ ...entry, selected: entry.name === selected })),
+            allowGeneric,
+            showModifier,
+            modifier: 0,
+        })
+
+        const result = await foundry.applications.api.DialogV2.wait({
+            id,
+            classes: ["dsk"],
+            window: { title },
+            position: { width: 420 },
+            content,
+            rejectClose: false,
+            render: DSKChatListeners.initHelpSelect,
+            buttons: [
+                {
+                    action: "confirm",
+                    icon: "fa fa-check",
+                    label: "dsk.ok",
+                    default: true,
+                    callback: (_event, button) => {
+                        const form = button.form
+                        const name = form.querySelector('[name="skill"]')?.value || ""
+                        const modifier = Number(form.querySelector('[name="modifier"]')?.value) || 0
+                        const type = skills.find(entry => entry.name === name)?.type || "skill"
+                        return { name, type, modifier }
+                    },
+                },
+                {
+                    action: "cancel",
+                    icon: "fas fa-times",
+                    label: "dsk.cancel",
+                    callback: () => null,
+                },
+            ],
+        })
+
+        if (!result || typeof result !== "object") return null
+        if (!allowGeneric && !result.name) return null
+        return result
+    }
+
+    static async openPaymentDialog(mode) {
+        if (!game.user.isGM) return
+
+        const id = mode === "pay" ? "dsk-help-pay" : "dsk-help-get-paid"
+        if (DSKChatListeners.focusDialog(id)) return
+
+        const content = await renderTemplate("systems/dsk/templates/dialog/help-payment-dialog.hbs", { amount: "" })
+        const result = await foundry.applications.api.DialogV2.wait({
+            id,
+            classes: ["dsk"],
+            window: { title: `dsk.HELP.${mode}` },
+            position: { width: 360 },
+            content,
+            rejectClose: false,
+            buttons: [
+                {
+                    action: "confirm",
+                    icon: "fa fa-check",
+                    label: mode === "pay" ? "dsk.PAYMENT.payButton" : "dsk.PAYMENT.getPaidButton",
+                    default: true,
+                    callback: (_event, button) => button.form.querySelector('[name="amount"]')?.value || "",
+                },
+                {
+                    action: "cancel",
+                    icon: "fas fa-times",
+                    label: "dsk.cancel",
+                    callback: () => null,
+                },
+            ],
+        })
+
+        if (!result) return
+        if (mode === "pay") DSKPayment.createPayChatMessage(result)
+        else DSKPayment.createGetPaidChatMessage(result)
+    }
+
+    static async openQuickAbilityDialog() {
+        const skills = await DSKChatAutoCompletion.loadSkills()
+        const result = await DSKChatListeners.openSkillDialog({
+            id: "dsk-help-quick",
+            title: "dsk.HELP.quickAbility",
+            skills,
+            showModifier: true,
+        })
+        if (!result) return
+
+        const { actor, tokenId } = DSKChatAutoCompletion._getActor()
+        if (!actor) return
+        DSKChatListeners.executeAbilityRoll(actor, result.name, result.type, tokenId, { modifier: result.modifier })
+    }
+
+    static executeAbilityRoll(actor, name, type, tokenId, options = {}) {
+        const missing = () => ui.notifications.error(_loc("dsk.DSKError.notFound", {
+            category: _loc(type === "attribute" ? "dsk.attributes" : type === "regeneration" ? "dsk.regenerate" : "dsk.skill"),
+            name,
+        }))
+
+        switch (type) {
+            case "skill": {
+                const skill = actor.items.find(item => item.name === name && item.type === "skill")
+                if (!skill) return missing()
+                actor.setupSkill(skill, options, tokenId).then(setupData => actor.basicTest(setupData))
+                break
+            }
+            case "attribute": {
+                const characteristic = Object.keys(game.dsk.config.characteristics)
+                    .find(key => _loc(game.dsk.config.characteristics[key]) === name)
+                if (!characteristic) return missing()
+                actor.setupCharacteristic(characteristic, options, tokenId).then(setupData => actor.basicTest(setupData))
+                break
+            }
+            case "regeneration":
+                actor.setupRegeneration("regenerate", options, tokenId).then(setupData => actor.basicTest(setupData))
+                break
+            default:
+                missing()
+        }
+    }
+
+    static async openRequestDialog() {
+        const skills = await DSKChatAutoCompletion.loadSkills()
+        const result = await DSKChatListeners.openSkillDialog({
+            id: "dsk-help-request",
+            title: "dsk.HELP.request",
+            skills,
+            showModifier: true,
+        })
+        if (!result) return
+        RequestRoll.showRQMessage(result.name, result.modifier)
+    }
+
+    static async openTwoD20Dialog() {
+        const skills = (await DSKChatAutoCompletion.loadSkills()).filter(entry => entry.type === "skill")
+        const result = await DSKChatListeners.openSkillDialog({
+            id: "dsk-help-2d20",
+            title: "dsk.HELP.twoD20Check",
+            skills,
+            allowGeneric: true,
+            showModifier: true,
+        })
+        if (!result) return
+        return DSKChatListeners.check3D20(undefined, result.name || undefined, { modifier: result.modifier })
     }
 }

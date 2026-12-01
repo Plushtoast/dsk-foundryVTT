@@ -14,16 +14,20 @@ export default class DSKChatAutoCompletion {
         ESC: "Escape"
     };
 
+    static async loadSkills() {
+        if (this.skills.length) return this.skills
+
+        const res = await DSKUtility.allSkills(["skill"])
+        this.skills = res.map(x => ({ name: x.name, type: "skill" }))
+            .concat(Object.values(game.dsk.config.characteristics).map(x => {
+                return { name: _loc(x), type: "attribute" }
+            }))
+            .concat([{ name: _loc("dsk.regenerate"), type: "regeneration" }])
+        return this.skills
+    }
+
     constructor() {
-        if (DSKChatAutoCompletion.skills.length == 0) {
-            DSKUtility.allSkills(["skill"]).then(res => {
-                DSKChatAutoCompletion.skills = res.map(x => { return { name: x.name, type: "skill" } })
-                    .concat(Object.values(game.dsk.config.characteristics).map(x => {
-                        return { name: _loc(x), type: "attribute" }
-                    }).concat({ name: _loc('dsk.regenerate'), type: "regeneration" }))
-            })
-        }
-        this.regex
+        DSKChatAutoCompletion.loadSkills()
         this.filtering = false
     }
 
