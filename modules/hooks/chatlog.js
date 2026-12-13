@@ -17,6 +17,7 @@ export function initChatlogHooks() {
         game.dsk.autoComplete = new DSKChatAutoCompletion();
         Hooks.call("startDSKChatAutoCompletion", game.dsk.autoComplete);
         game.dsk.autoComplete.chatListeners(html);
+        DSKChatAutoCompletion.bindRollCommands(html);
         DSKChatListeners.chatListeners(html);
     });
 
@@ -32,6 +33,7 @@ export function initChatlogHooks() {
 
         DiceDSK.chatListeners(chatNotifications);
         DSKPayment.chatListeners(chatNotifications);
+        DSKChatAutoCompletion.bindRollCommands(chatNotifications);
         DSKChatListeners.chatListeners(chatNotifications);
 
         Hooks.call('dskApplyNotificationListeners', chatNotifications);
@@ -93,31 +95,7 @@ export function initChatlogHooks() {
         }
     });
 
-    Hooks.on("chatMessage", (html, content, msg) => {
-        let cmd = content.match(/^\/(pay|getPaid|help$|conditions$|tables)/)
-        cmd = cmd ? cmd[0] : ""
-        switch (cmd) {
-            case "/pay":
-                if (game.user.isGM)
-                    DSKPayment.createPayChatMessage(content)
-                else
-                    DSKPayment.payMoney(DSKUtility.getSpeaker(msg.speaker), content)
-                return false
-            case "/getPaid":
-                if (game.user.isGM)
-                    DSKPayment.createGetPaidChatMessage(content)
-                else
-                    DSKPayment.getMoney(DSKUtility.getSpeaker(msg.speaker), content)
-                return false
-            case "/help":
-                DSKChatListeners.getHelp()
-                return false
-            case "/conditions":
-                DSKChatListeners.showConditions()
-                return false
-            case "/tables":
-                DSKChatListeners.showTables()
-                return false
-        }
+    Hooks.on("chatMessage", (_log, content, msg) => {
+        if (DSKChatListeners.tryHandleChatCommand(content, msg)) return false
     })
 }

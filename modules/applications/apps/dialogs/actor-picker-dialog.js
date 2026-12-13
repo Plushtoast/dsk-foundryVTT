@@ -375,6 +375,19 @@ export default class ActorPickerDialog extends foundry.applications.api.DialogV2
         });
     }
 
+    static focusExisting(id) {
+        const existing = foundry.applications.instances.get(id);
+        if (!existing) return false;
+
+        const states = foundry.applications.api.ApplicationV2.RENDER_STATES;
+        if (existing.state === states.RENDERING || existing.state === states.CLOSING) return true;
+        if (!existing.rendered) return false;
+
+        if (existing.minimized) existing.maximize().then(() => existing.bringToFront());
+        else existing.bringToFront();
+        return true;
+    }
+
     static async open({
         actors = [],
         defaultSource = null,
@@ -389,13 +402,7 @@ export default class ActorPickerDialog extends foundry.applications.api.DialogV2
         id = undefined,
         onRender = null,
     } = {}) {
-        if (id) {
-            const existing = foundry.applications.instances.get(id);
-            if (existing) {
-                existing.bringToTop();
-                return;
-            }
-        }
+        if (id && ActorPickerDialog.focusExisting(id)) return;
 
         const countedConfig = ActorPickerCounted.normalizeConfig({ selectionBudget, selectionPerActorMax, selectionMode });
         if (ActorPickerCounted.isCountedIntent({ selectionBudget, selectionMode }) && !countedConfig.ok) {

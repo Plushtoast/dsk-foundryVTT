@@ -33,7 +33,11 @@ export default class EffectOverviewApp extends foundry.applications.api.Handleba
     static staticLaunch() {
         if (!game.user?.isGM) return ui.notifications.warn(EffectOverviewDSK.errors.gm, { localize: true })
         const existing = foundry.applications.instances.get(this.DEFAULT_OPTIONS.id)
-        if (existing) return existing.bringToTop()
+        if (existing?.rendered) {
+            if (existing.minimized) existing.maximize().then(() => existing.bringToFront())
+            else existing.bringToFront()
+            return
+        }
         return new this().render(true)
     }
 

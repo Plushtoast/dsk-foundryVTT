@@ -130,10 +130,120 @@ export default class DSKChatListeners {
         ChatMessage.create(DSKUtility.chatDataSetup(msg, "roll"))
     }
 
+    static plainChatText(content) {
+        const raw = String(content ?? "").trim()
+        if (!raw.includes("<")) return raw.replace(/\u00a0/g, " ")
+
+        const template = document.createElement("template")
+        template.innerHTML = raw.replace(/<br\b[^>]*>/gi, "\n")
+        return (template.content.textContent || "").replace(/\u00a0/g, " ").trim()
+    }
+
+    static splitCommandModifier(args) {
+        const match = String(args || "").match(/^(.*?)(?:\s+([+-]?\d+))?$/)
+        return {
+            name: (match?.[1] || "").trim(),
+            modifier: match?.[2] ? Number(match[2]) : 0,
+        }
+    }
+
+    static tryHandleChatCommand(content, msg) {
+        const text = DSKChatListeners.plainChatText(content)
+        const match = text.match(/^\/([^\s]+)(?:\s+([\s\S]*))?$/)
+        if (!match) return false
+
+        const cmd = match[1].toLowerCase()
+        const args = (match[2] || "").trim()
+
+        switch (cmd) {
+            case "pay":
+                DSKChatListeners.payFromCommand("pay", args || text, msg)
+                return true
+            case "getpaid":
+                DSKChatListeners.payFromCommand("getPaid", args || text, msg)
+                return true
+            case "help":
+                DSKChatListeners.getHelp()
+                return true
+            case "conditions":
+                DSKChatListeners.showConditions()
+                return true
+            case "tables":
+                void DSKChatListeners.showTables()
+                return true
+            case "rq":
+                void DSKChatListeners.executeRequestCommand(args)
+                return true
+            case "ch":
+                void DSKChatListeners.executeCheckCommand(args)
+                return true
+            case "sk":
+                void DSKChatListeners.executeSkillCommand(args)
+                return true
+            case "at":
+                DSKChatListeners.executeQuickCommand("AT", args)
+                return true
+            case "ah":
+                DSKChatListeners.executeQuickCommand("SP", args)
+                return true
+            default:
+                return false
+        }
+    }
+
+    static payFromCommand(mode, moneyString, msg) {
+        if (game.user.isGM) {
+            if (mode === "pay") DSKPayment.createPayChatMessage(moneyString)
+            else DSKPayment.createGetPaidChatMessage(moneyString)
+            return
+        }
+
+        const actor = DSKUtility.getSpeaker(msg.speaker)
+        if (mode === "pay") DSKPayment.payMoney(actor, moneyString)
+        else DSKPayment.getMoney(actor, moneyString)
+    }
+
+    static executeRequestCommand(args) {
+        const { name, modifier } = DSKChatListeners.splitCommandModifier(args)
+        if (!name) return DSKChatListeners.openRequestDialog()
+        return RequestRoll.requestRoll(name, modifier)
+    }
+
+    static executeCheckCommand(args) {
+        const { name, modifier } = DSKChatListeners.splitCommandModifier(args)
+        if (!name) return DSKChatListeners.openTwoD20Dialog()
+        return DSKChatListeners.check3D20(undefined, name, { modifier })
+    }
+
+    static async executeSkillCommand(args) {
+        const { name, modifier } = DSKChatListeners.splitCommandModifier(args)
+        if (!name) return DSKChatListeners.openQuickAbilityDialog()
+
+        const skills = await DSKChatAutoCompletion.loadSkills()
+        const entry = skills.find(skill => skill.name === name)
+        const { actor, tokenId } = DSKChatAutoCompletion._getActor()
+        if (!actor) return
+        DSKChatListeners.executeAbilityRoll(actor, name, entry?.type || "skill", tokenId, { modifier })
+    }
+
+    static executeQuickCommand(category, name) {
+        if (!name) return
+
+        const { actor, tokenId } = DSKChatAutoCompletion._getActor()
+        if (!actor) return
+
+        const autoComplete = game.dsk.autoComplete || new DSKChatAutoCompletion()
+        const target = $("<li>").text(name)
+        autoComplete[`_quick${category}`](target, actor, tokenId)
+    }
+
     static focusDialog(id) {
         const existing = foundry.applications.instances.get(id)
         if (!existing) return false
-        existing.bringToTop()
+        if (existing.rendered) {
+            if (existing.minimized) existing.maximize().then(() => existing.bringToFront())
+            else existing.bringToFront()
+        }
         return true
     }
 

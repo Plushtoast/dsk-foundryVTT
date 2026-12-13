@@ -4,8 +4,8 @@
         <div class="library-filter-chips filterCategories">
             {{#each filters as |val|}}
             <div class="library-filter-chip {{#if val.selected}}active{{/if}}" data-tooltip="{{val.label}}">
-                <input class="filter" type="checkbox" id="filter_{{../categoryId}}_{{val.key}}" data-category="{{../categoryId}}" data-type="{{val.key}}" {{checked val.selected}} />
-                <label for="filter_{{../categoryId}}_{{val.key}}">{{val.label}}</label>
+                <input class="filter" type="checkbox" data-category="{{../categoryId}}" data-type="{{val.key}}" {{checked val.selected}} tabindex="-1" />
+                <label>{{val.label}}</label>
             </div>
             {{/each}}
         </div>

@@ -2,12 +2,9 @@ import DSK from "../config/config-dsk.js"
 const { renderTemplate } = foundry.applications.handlebars;
 
 export function setEnrichers() {
-    const rolls = { "Rq": "roll" }
-    const icons = { "Rq": "dice" }
-    const titles = { "Rq": "" }
-    const modRegex = /(-|\+)?\d+/
-    const replaceRegex = /\[[a-zA-zöüäÖÜÄ&; -]+/
-    const replaceRegex2 = /[\[\]]/g
+    const rolls = { "Rq": "roll", "Ch": "CH" }
+    const icons = { "Rq": "dice", "Ch": "dice" }
+    const titles = { "Rq": "", "Ch": "" }
 
     if (!DSK.statusRegex) {
         let effects = DSK.statusEffects.map(x => _loc(x.name).toLowerCase())
@@ -20,13 +17,17 @@ export function setEnrichers() {
 
     CONFIG.TextEditor.enrichers.push(
         {
-            pattern: /@(Rq|Ch)\[[a-zA-zöüäÖÜÄ&; -]+ (-|\+)?\d+\]/g,
-            enricher: (match, options) => {
-                const str = match[0]
+            pattern: /@(Rq|Ch)\[([^\]]+)\]/g,
+            enricher: (match) => {
                 const type = match[1]
-                const mod = Number(str.match(modRegex)[0])
-                const skill = str.replace(mod, "").match(replaceRegex)[0].replace(replaceRegex2, "").trim()
-                return $(`<a class="roll-button request-${rolls[type]}" data-type="skill" data-modifier="${mod}" data-name="${skill}"><em class="fas fa-${icons[type]}"></em>${titles[type]}${skill} ${mod}</a>`)[0]
+                const inner = match[2].trim()
+                const modMatch = inner.match(/^(.*?)(?:\s+([+-]?\d+))?$/)
+                const skill = (modMatch?.[1] || inner).trim()
+                const hasMod = Boolean(modMatch?.[2])
+                const mod = hasMod ? Number(modMatch[2]) : 0
+                const safeSkill = foundry.utils.escapeHTML(skill)
+                const modLabel = hasMod ? ` ${mod}` : ""
+                return $(`<a class="roll-button request-${rolls[type]}" data-modifier="${mod}" data-name="${safeSkill}"><em class="fas fa-${icons[type]}"></em>${titles[type]}${safeSkill}${modLabel}</a>`)[0]
             }
         },
         {

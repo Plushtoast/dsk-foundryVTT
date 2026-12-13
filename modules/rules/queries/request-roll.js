@@ -33,7 +33,7 @@ export default class RequestRoll {
     static async requestRoll(name = "", modifier = 0, category = undefined) {
         await DSKChatAutoCompletion.loadSkills();
         const skill = DSKChatAutoCompletion.skills.find((entry) => entry.name === name);
-        const resolvedCategory = category || skill?.type || "skill";
+        const resolvedCategory = skill?.type || category || "skill";
         if (game.user.isGM) {
             return this.openRequestDialog({ name, category: resolvedCategory, modifier });
         }
@@ -638,10 +638,6 @@ export default class RequestRoll {
     }
 
     static chatListeners(html) {
-        html.on("click", ".request-roll", (event) => {
-            const elem = event.currentTarget.dataset;
-            RequestRoll.requestRoll(elem.name, Number(elem.modifier) || 0, elem.type);
-        });
         html.on("click", ".informationRequestRoll", (event) => RequestRoll.informationRequestRoll(event));
         html.on("click", ".roll-request-action", async (event) => {
             const button = event.currentTarget;

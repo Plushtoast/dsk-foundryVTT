@@ -953,7 +953,10 @@ export default class DSKItemLibrary extends DefaultAppv2 {
 
     const html = $(this.element)
     const source = this
-    html.find('.filterCategories .filter').on('change', ev => this.filterChanged(ev))
+    html.find(".library-filter-chip")
+      .off(".categorySelect")
+      .on("click.categorySelect", (ev) => this._onCategoryChipClick(ev))
+      .on("contextmenu.categorySelect", (ev) => this._onCategoryChipMenu(ev));
     html.find('.changeSettings').on('click', (ev) => this.onChangeSetting(ev))
     html.find(".filterBy-search").on('keyup input search', ev => this._onFilterBySearch(ev))
     html.on("mousedown", ".searchResult .browser-item", ev => this._onItemNameClick(ev))
@@ -1057,34 +1060,83 @@ export default class DSKItemLibrary extends DefaultAppv2 {
     this._debouncedFilterItems(category);
   }
 
-  async filterChanged(ev) {
-    const { category, type } = ev.currentTarget.dataset;
-    const tab = $(ev.currentTarget).closest('.tab').data('tab');
-    const isChecked = ev.currentTarget.checked;
+  _onCategoryChipClick(ev) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    return this._applyCategorySelection(ev.currentTarget, true);
+  }
 
-    const model = this.models[tab]?.find(x => x.key === type);
-    if (model) {
-      model.selected = isChecked;
+  _onCategoryChipMenu(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    return this._applyCategorySelection(ev.currentTarget, false);
+  }
+
+  /**
+   * Left click keeps only this category. Right click adds or removes it.
+   * @param {HTMLElement} chip
+   * @param {boolean} exclusive
+   */
+  async _applyCategorySelection(chip, exclusive) {
+    const input = chip.querySelector("input.filter");
+    const tab = chip.closest(".tab")?.dataset.tab;
+    const models = tab ? this.models[tab] : undefined;
+    const type = input?.dataset.type;
+    if (!input || !models || !type) return;
+
+    const clicked = models.find((entry) => entry.key === type);
+    if (!clicked) return;
+
+    if (exclusive) {
+      const alreadyExclusive = clicked.selected && models.every((entry) => entry === clicked || !entry.selected);
+      if (alreadyExclusive) return;
+      for (const entry of models) entry.selected = entry === clicked;
+    } else {
+      clicked.selected = !clicked.selected;
     }
-    ev.currentTarget.closest('.library-filter-chip')?.classList.toggle('active', isChecked);
+
+    this._syncCategoryChips(tab);
+
+    const index = this.findIndex(tab);
+    if (index) index.next = undefined;
+    const scroller = this.element.querySelector(`.tab[data-tab="${tab}"] .dsk-choice-browser__results`);
+    if (scroller) scroller.scrollTop = 0;
 
     if (this.advancedFiltering) {
-      const dataFilters = $(this.element).find('.detailFilters');
-      const subcategory = dataFilters.attr('data-subc');
-      if (subcategory && this.detailFilter[subcategory]) {
-        this.detailFilter[subcategory].next = undefined;
-      }
-
-      await this.setAdvancedFilters(category, type);
-      if (isChecked) {
-        const template = await this.buildDetailFilter(category, type);
-        $(this.element).find('.advancedSearch .groupbox').html(template);
-        ev.currentTarget.checked = isChecked;
-        ev.currentTarget.closest('.library-filter-chip')?.classList.add('active');
-      }
+      await this._syncAdvancedCategory(input.dataset.category || tab, type, clicked.selected, models);
     }
 
     await this.filterItems(tab);
+  }
+
+  _syncCategoryChips(tab) {
+    const root = this.element?.querySelector(`.tab[data-tab="${tab}"] .filterCategories`);
+    if (!root) return;
+    const models = this.models[tab] || [];
+    for (const box of root.querySelectorAll("input.filter")) {
+      const selected = !!models.find((entry) => entry.key === box.dataset.type)?.selected;
+      box.checked = selected;
+      box.closest(".library-filter-chip")?.classList.toggle("active", selected);
+    }
+  }
+
+  async _syncAdvancedCategory(category, type, selected, models) {
+    const dataFilters = $(this.element).find(".detailFilters");
+    const subcategory = dataFilters.attr("data-subc");
+    if (subcategory && this.detailFilter[subcategory]) {
+      this.detailFilter[subcategory].next = undefined;
+    }
+
+    let focus = type;
+    if (!selected) {
+      if (subcategory !== type) return;
+      focus = models.find((entry) => entry.selected)?.key;
+    }
+
+    const template = focus
+      ? await this.buildDetailFilter(category, focus)
+      : await this.buildDetailFilter("none", "none");
+    $(this.element).find(".advancedSearch .groupbox").html(template);
   }
 
   _tearDown(options) {
